@@ -1,4 +1,13 @@
-import { Bell, ChartColumn, LayoutDashboard, Mail, Newspaper, Package, ShoppingCart } from "lucide-react";
+import {
+  Bell,
+  ChartColumn,
+  LayoutDashboard,
+  Mail,
+  Newspaper,
+  Package,
+  Settings,
+  ShoppingCart,
+} from "lucide-react";
 
 /**
  * Admin sidebar items. Each feature adds its entry here.
@@ -21,5 +30,9 @@ export const ADMIN_NAV = [
       { label: "Blog", href: "/admin/blog", icon: Newspaper },
       { label: "Subscribers", href: "/admin/subscribers", icon: Mail },
     ],
+  },
+  {
+    section: "Setup",
+    items: [{ label: "Settings", href: "/admin/settings", icon: Settings }],
   },
 ];

@@ -12,6 +12,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { listProducts } from "../../lib/api/products";
 import { ProductCard } from "../components/ProductCard";
+import { useStore } from "../StoreContext";
+import { peso } from "../../lib/format";
 
 const SORTS = [
   { value: "featured", label: "Featured" },
@@ -21,6 +23,7 @@ const SORTS = [
 ];
 
 export default function Shop() {
+  const { settings } = useStore();
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState(null);
   const [query, setQuery] = useState("");
@@ -67,7 +70,8 @@ export default function Shop() {
             The full collection
           </Heading>
           <Text type="large" color="secondary">
-            Every cookie is baked to order. Mix and match — free delivery over ₱1,200.
+            Every cookie is baked to order. Mix and match — free delivery over{" "}
+            {peso(settings.free_delivery_min)}.
           </Text>
         </VStack>
 
