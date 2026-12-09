@@ -4,43 +4,39 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { ScrollToTop } from "./components/ScrollToTop";
 import StoreLayout from "./store/StoreLayout";
 import Home from "./store/pages/Home";
-import Shop from "./store/pages/Shop";
-import ProductDetail from "./store/pages/ProductDetail";
-import Checkout from "./store/pages/Checkout";
-import Blog from "./store/pages/Blog";
-import BlogPost from "./store/pages/BlogPost";
-import OrderConfirmation from "./store/pages/OrderConfirmation";
 import NotFound from "./store/pages/NotFound";
 
+// Secondary pages load on demand so the home page stays fast.
+const Shop = lazy(() => import("./store/pages/Shop"));
+const ProductDetail = lazy(() => import("./store/pages/ProductDetail"));
+const Checkout = lazy(() => import("./store/pages/Checkout"));
+const OrderConfirmation = lazy(() => import("./store/pages/OrderConfirmation"));
+const Blog = lazy(() => import("./store/pages/Blog"));
+const BlogPost = lazy(() => import("./store/pages/BlogPost"));
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 const loading = (
-  <span className="flex min-h-dvh items-center justify-center">
+  <span className="flex min-h-[60dvh] items-center justify-center">
     <Spinner size="xl" />
   </span>
 );
+
+const page = (el) => <Suspense fallback={loading}>{el}</Suspense>;
 
 export default function App() {
   return (
     <>
       <ScrollToTop />
       <Routes>
-        <Route
-          path="admin/*"
-          element={
-            <Suspense fallback={loading}>
-              <AdminApp />
-            </Suspense>
-          }
-        />
+        <Route path="admin/*" element={page(<AdminApp />)} />
         <Route element={<StoreLayout />}>
           <Route index element={<Home />} />
-          <Route path="shop" element={<Shop />} />
-          <Route path="product/:slug" element={<ProductDetail />} />
-          <Route path="checkout" element={<Checkout />} />
-          <Route path="blog" element={<Blog />} />
-          <Route path="blog/:slug" element={<BlogPost />} />
-          <Route path="order/:number" element={<OrderConfirmation />} />
+          <Route path="shop" element={page(<Shop />)} />
+          <Route path="product/:slug" element={page(<ProductDetail />)} />
+          <Route path="checkout" element={page(<Checkout />)} />
+          <Route path="order/:number" element={page(<OrderConfirmation />)} />
+          <Route path="blog" element={page(<Blog />)} />
+          <Route path="blog/:slug" element={page(<BlogPost />)} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

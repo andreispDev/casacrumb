@@ -4,6 +4,22 @@ Online store for Casa Crumb artisan cookies — a storefront and an admin panel
 built with React, Vite, the [Astryx](https://github.com/meta/astryx) design
 system and Supabase.
 
+## Features
+
+**Storefront** — home page, shop with search/filter/sort, product pages, bag,
+checkout (cash on delivery, GCash, bank transfer), order confirmation, journal
+(blog) and newsletter sign-up.
+
+**Facebook** — Facebook/Instagram/TikTok links, a floating "Message us" button,
+and ordering through Messenger with the order summary prefilled (m.me links).
+Set your page URL and Messenger username in **Admin → Settings**.
+
+**Admin panel (`/admin`)** — dashboard, orders (status workflow, details,
+customer contact), products (create/edit, photo upload, stock, live/featured),
+analytics (revenue, traffic, funnel, devices, sources, top cookies), live
+notifications (new orders, low stock, subscribers), blog editor with Markdown
+preview, subscribers (CSV export) and store settings.
+
 ## Quick start
 
 ```bash
@@ -43,4 +59,13 @@ manage the store.
 | `src/lib/db.js` | Supabase client and the demo-mode local store |
 | `src/lib/api/` | One module per domain (products, settings, auth, …) |
 | `src/themes/crumb/` | The Casa Crumb Astryx theme (`npx astryx theme build src/themes/crumb/crumbTheme.js` after edits) |
-| `supabase/migrations/` | Database schema and policies |
+| `src/store/` | Storefront layout, pages and components |
+| `src/admin/` | Admin panel (lazy-loaded) |
+| `supabase/migrations/` | Database schema, policies, triggers and the `place_order` function |
+
+Migrations: `001_core` (admins, products, settings, storage) · `002_orders` ·
+`003_analytics` · `004_blog` · `005_notifications` (enable Realtime is included) ·
+`006_subscribers`.
+
+> Messenger fills in the prefilled order text in the Messenger app and on
+> messenger.com; some desktop browsers open the chat without it.
