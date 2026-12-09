@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { countOrders } from "../lib/api/orders";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { TopNav } from "@astryxdesign/core/TopNav";
@@ -14,8 +16,19 @@ import { ADMIN_NAV } from "./nav";
 import { useAdminAuth } from "./AdminAuth";
 import { isDemoMode } from "../lib/db";
 
-export default function AdminLayout({ counts = {}, topEndContent }) {
+export default function AdminLayout({ topEndContent }) {
   const { pathname } = useLocation();
+  const [counts, setCounts] = useState({});
+
+  useEffect(() => {
+    const refresh = () =>
+      countOrders("pending")
+        .then((pendingOrders) => setCounts((c) => ({ ...c, pendingOrders })))
+        .catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    return () => clearInterval(timer);
+  }, [pathname]);
   const { session, signOut } = useAdminAuth();
 
   const isSelected = (item) =>

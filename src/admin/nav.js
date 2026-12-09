@@ -1,4 +1,4 @@
-import { LayoutDashboard, Package } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart } from "lucide-react";
 
 /**
  * Admin sidebar items. Each feature adds its entry here.
@@ -9,6 +9,7 @@ export const ADMIN_NAV = [
     section: "Store",
     items: [
       { label: "Dashboard", href: "/admin", icon: LayoutDashboard, end: true },
+      { label: "Orders", href: "/admin/orders", icon: ShoppingCart, badge: "pendingOrders" },
       { label: "Products", href: "/admin/products", icon: Package },
     ],
   },

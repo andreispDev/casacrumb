@@ -29,16 +29,25 @@ function StoreCart() {
   return (
     <CartDrawer
       footerActions={
-        <Button
-          label="Order via Messenger"
-          variant="primary"
-          size="lg"
-          width="100%"
-          icon={<Icon icon={MessengerIcon} size="sm" />}
-          href={messengerLink(store.settings.messenger_username, message)}
-          target="_blank"
-          rel="noopener noreferrer"
-        />
+        <>
+          <Button
+            label="Checkout"
+            variant="primary"
+            size="lg"
+            width="100%"
+            href="/checkout"
+            onClick={() => store.setCartOpen(false)}
+          />
+          <Button
+            label="Order via Messenger instead"
+            variant="ghost"
+            width="100%"
+            icon={<Icon icon={MessengerIcon} size="sm" />}
+            href={messengerLink(store.settings.messenger_username, message)}
+            target="_blank"
+            rel="noopener noreferrer"
+          />
+        </>
       }
     />
   );

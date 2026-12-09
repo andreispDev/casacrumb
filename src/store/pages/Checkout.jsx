@@ -1,0 +1,237 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { DateInput } from "@astryxdesign/core/DateInput";
+import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
+import { Button } from "@astryxdesign/core/Button";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Divider } from "@astryxdesign/core/Divider";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { VStack, HStack } from "@astryxdesign/core/Stack";
+import { placeOrder, PAYMENT_METHODS } from "../../lib/api/orders";
+import { peso } from "../../lib/format";
+import { useStore } from "../StoreContext";
+
+const PAYMENT_HINTS = {
+  cod: "Pay the rider in cash when your cookies arrive.",
+  gcash: "We'll message you our GCash number to complete payment.",
+  bank_transfer: "We'll message you our bank details to complete payment.",
+};
+
+function tomorrow() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+export default function Checkout() {
+  const store = useStore();
+  const { cart, subtotal, deliveryFee, total, clearCart } = store;
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    address: "",
+    notes: "",
+    delivery_date: tomorrow(),
+  });
+  const [payment, setPayment] = useState("cod");
+  const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [isPlacing, setPlacing] = useState(false);
+
+  const set = (field) => (value) => setForm((f) => ({ ...f, [field]: value }));
+  const err = (field) => (errors[field] ? { type: "error", message: errors[field] } : undefined);
+
+  if (cart.length === 0) {
+    return (
+      <section className="mx-auto max-w-xl px-4 py-24">
+        <EmptyState
+          headingLevel={1}
+          title="Your bag is empty"
+          description="Add a few cookies before checking out."
+          actions={<Button label="Shop cookies" variant="primary" href="/shop" />}
+        />
+      </section>
+    );
+  }
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const next = {};
+    if (!form.name.trim()) next.name = "Enter your name.";
+    if (!/^[+\d][\d\s-]{6,}$/.test(form.phone.trim())) next.phone = "Enter a valid mobile number.";
+    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Enter a valid email.";
+    if (form.address.trim().length < 8) next.address = "Enter your full delivery address.";
+    setErrors(next);
+    if (Object.keys(next).length) return;
+
+    setPlacing(true);
+    setSubmitError("");
+    try {
+      const order = await placeOrder({ customer: form, items: cart, payment_method: payment });
+      const receipt = {
+        ...order,
+        customer: form,
+        payment_method: payment,
+        cart,
+        subtotal,
+        deliveryFee,
+      };
+      sessionStorage.setItem("casacrumb:last-order", JSON.stringify(receipt));
+      clearCart();
+      navigate(`/order/${order.order_number}`, { state: receipt });
+    } catch (e2) {
+      setSubmitError(e2.message || "We couldn't place your order. Please try again.");
+    } finally {
+      setPlacing(false);
+    }
+  };
+
+  return (
+    <section className="mx-auto w-full max-w-6xl px-4 pt-10">
+      <form onSubmit={submit}>
+        <VStack gap={6}>
+          <Heading level={1} type="display-2">
+            Checkout
+          </Heading>
+          {submitError && <Banner status="error" title={submitError} collapsible={false} />}
+          <section className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+            <VStack gap={6}>
+              <Card padding={6}>
+                <VStack gap={4}>
+                  <Heading level={2}>Delivery details</Heading>
+                  <section className="grid gap-4 sm:grid-cols-2">
+                    <TextInput
+                      label="Full name"
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={set("name")}
+                      isRequired
+                      width="100%"
+                      status={err("name")}
+                    />
+                    <TextInput
+                      label="Mobile number"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="0917 123 4567"
+                      value={form.phone}
+                      onChange={set("phone")}
+                      isRequired
+                      width="100%"
+                      status={err("phone")}
+                    />
+                  </section>
+                  <TextInput
+                    label="Email"
+                    type="email"
+                    autoComplete="email"
+                    description="For your receipt."
+                    value={form.email}
+                    onChange={set("email")}
+                    isOptional
+                    width="100%"
+                    status={err("email")}
+                  />
+                  <TextArea
+                    label="Delivery address"
+                    autoComplete="street-address"
+                    placeholder="House no., street, barangay, city"
+                    value={form.address}
+                    onChange={set("address")}
+                    rows={3}
+                    isRequired
+                    width="100%"
+                    status={err("address")}
+                  />
+                  <DateInput
+                    label="Preferred delivery date"
+                    value={form.delivery_date}
+                    onChange={(v) => set("delivery_date")(v || "")}
+                    min={tomorrow()}
+                  />
+                  <TextArea
+                    label="Notes for the baker"
+                    placeholder="Gift message, allergies, gate code…"
+                    value={form.notes}
+                    onChange={set("notes")}
+                    rows={2}
+                    isOptional
+                    width="100%"
+                  />
+                </VStack>
+              </Card>
+              <Card padding={6}>
+                <VStack gap={4}>
+                  <Heading level={2}>Payment</Heading>
+                  <RadioList label="Payment method" isLabelHidden value={payment} onChange={setPayment}>
+                    {PAYMENT_METHODS.map((m) => (
+                      <RadioListItem
+                        key={m.value}
+                        value={m.value}
+                        label={m.label}
+                        description={PAYMENT_HINTS[m.value]}
+                      />
+                    ))}
+                  </RadioList>
+                </VStack>
+              </Card>
+            </VStack>
+
+            <Card padding={6} elevation="low">
+              <VStack gap={4}>
+                <Heading level={2}>Order summary</Heading>
+                {cart.map((item) => (
+                  <HStack key={item.product_id} gap={3} align="center">
+                    <img src={item.image_url} alt="" className="size-14 rounded-md bg-muted object-cover" />
+                    <VStack gap={0.5} width="100%">
+                      <Text weight="medium">{item.name}</Text>
+                      <Text type="supporting" color="secondary">
+                        Qty {item.quantity}
+                      </Text>
+                    </VStack>
+                    <Text hasTabularNumbers>{peso(item.price * item.quantity)}</Text>
+                  </HStack>
+                ))}
+                <Divider />
+                <HStack justify="between">
+                  <Text color="secondary">Subtotal</Text>
+                  <Text hasTabularNumbers>{peso(subtotal)}</Text>
+                </HStack>
+                <HStack justify="between">
+                  <Text color="secondary">Delivery</Text>
+                  <Text hasTabularNumbers>{deliveryFee ? peso(deliveryFee) : "Free"}</Text>
+                </HStack>
+                <HStack justify="between">
+                  <Text type="large" weight="semibold">
+                    Total
+                  </Text>
+                  <Text type="large" weight="semibold" hasTabularNumbers>
+                    {peso(total)}
+                  </Text>
+                </HStack>
+                <Button
+                  type="submit"
+                  label={`Place order · ${peso(total)}`}
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  isLoading={isPlacing}
+                />
+                <Text type="supporting" color="secondary" justify="center">
+                  We'll confirm your order on Messenger or by text.
+                </Text>
+              </VStack>
+            </Card>
+          </section>
+        </VStack>
+      </form>
+    </section>
+  );
+}

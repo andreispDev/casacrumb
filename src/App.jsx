@@ -6,6 +6,8 @@ import StoreLayout from "./store/StoreLayout";
 import Home from "./store/pages/Home";
 import Shop from "./store/pages/Shop";
 import ProductDetail from "./store/pages/ProductDetail";
+import Checkout from "./store/pages/Checkout";
+import OrderConfirmation from "./store/pages/OrderConfirmation";
 import NotFound from "./store/pages/NotFound";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
@@ -33,6 +35,8 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="shop" element={<Shop />} />
           <Route path="product/:slug" element={<ProductDetail />} />
+          <Route path="checkout" element={<Checkout />} />
+          <Route path="order/:number" element={<OrderConfirmation />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
