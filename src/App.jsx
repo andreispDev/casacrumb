@@ -7,6 +7,8 @@ import Home from "./store/pages/Home";
 import Shop from "./store/pages/Shop";
 import ProductDetail from "./store/pages/ProductDetail";
 import Checkout from "./store/pages/Checkout";
+import Blog from "./store/pages/Blog";
+import BlogPost from "./store/pages/BlogPost";
 import OrderConfirmation from "./store/pages/OrderConfirmation";
 import NotFound from "./store/pages/NotFound";
 
@@ -36,6 +38,8 @@ export default function App() {
           <Route path="shop" element={<Shop />} />
           <Route path="product/:slug" element={<ProductDetail />} />
           <Route path="checkout" element={<Checkout />} />
+          <Route path="blog" element={<Blog />} />
+          <Route path="blog/:slug" element={<BlogPost />} />
           <Route path="order/:number" element={<OrderConfirmation />} />
           <Route path="*" element={<NotFound />} />
         </Route>

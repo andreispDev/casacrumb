@@ -14,6 +14,7 @@ import { FacebookIcon } from "../../components/BrandIcons";
 
 const NAV_LINKS = [
   { label: "Shop", href: "/shop" },
+  { label: "Journal", href: "/blog" },
   { label: "Our Story", href: "/#story" },
   { label: "Reviews", href: "/#reviews" },
 ];

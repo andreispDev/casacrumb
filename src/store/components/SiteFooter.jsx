@@ -17,6 +17,7 @@ export function SiteFooter({ socialLinks }) {
         { label: "All cookies", href: "/shop" },
         { label: "Classics", href: "/shop?category=Classic" },
         { label: "Specialty", href: "/shop?category=Specialty" },
+        { label: "Journal", href: "/blog" },
       ],
     },
     {

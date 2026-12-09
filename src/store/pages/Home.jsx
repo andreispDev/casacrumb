@@ -10,6 +10,8 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { ArrowRight, Clock, Gift, Leaf, Star } from "lucide-react";
 import { listProducts } from "../../lib/api/products";
+import { listPosts } from "../../lib/api/blog";
+import { PostCard } from "../components/PostCard";
 import { ProductCard } from "../components/ProductCard";
 import { Newsletter } from "../components/Newsletter";
 import { useStore } from "../StoreContext";
@@ -59,9 +61,11 @@ const STATS = [
 export default function Home() {
   const { settings } = useStore();
   const [products, setProducts] = useState(null);
+  const [posts, setPosts] = useState([]);
 
   useEffect(() => {
     listProducts().then(setProducts).catch(() => setProducts([]));
+    listPosts({ limit: 3 }).then(setPosts).catch(() => {});
   }, []);
 
   const featured = (products || []).filter((p) => p.is_featured).slice(0, 3);
@@ -236,6 +240,34 @@ export default function Home() {
           </Grid>
         </VStack>
       </section>
+
+      {posts.length > 0 && (
+        <section className="mx-auto w-full max-w-6xl px-4">
+          <VStack gap={6}>
+            <HStack justify="between" align="end" wrap="wrap" gap={3}>
+              <VStack gap={1}>
+                <Text type="label" color="accent" weight="semibold">
+                  From the journal
+                </Text>
+                <Heading level={2} type="display-2">
+                  Fresh from our kitchen
+                </Heading>
+              </VStack>
+              <Button
+                label="Read the journal"
+                variant="ghost"
+                href="/blog"
+                endContent={<Icon icon={ArrowRight} size="sm" />}
+              />
+            </HStack>
+            <Grid columns={{ minWidth: 280 }} gap={5}>
+              {posts.map((p) => (
+                <PostCard key={p.id} post={p} />
+              ))}
+            </Grid>
+          </VStack>
+        </section>
+      )}
 
       <Newsletter />
     </VStack>

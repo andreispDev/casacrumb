@@ -6,6 +6,8 @@ import Overview from "./pages/Overview";
 import Products from "./pages/Products";
 import Orders from "./pages/Orders";
 import Analytics from "./pages/Analytics";
+import BlogPosts from "./pages/BlogPosts";
+import BlogEditor from "./pages/BlogEditor";
 import ProductEditor from "./pages/ProductEditor";
 import NotFound from "../store/pages/NotFound";
 
@@ -24,6 +26,9 @@ export default function AdminApp() {
           <Route index element={<Overview />} />
           <Route path="orders" element={<Orders />} />
           <Route path="analytics" element={<Analytics />} />
+          <Route path="blog" element={<BlogPosts />} />
+          <Route path="blog/new" element={<BlogEditor />} />
+          <Route path="blog/:id" element={<BlogEditor />} />
           <Route path="products" element={<Products />} />
           <Route path="products/new" element={<ProductEditor />} />
           <Route path="products/:id" element={<ProductEditor />} />
