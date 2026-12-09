@@ -1,5 +1,6 @@
 import { supabase, isDemoMode, unwrap, localTable, slugify } from "../db";
 import { SEED_PRODUCTS } from "../seed";
+import { LOW_STOCK_LEVEL, notifyLocal } from "./notifications";
 
 const local = localTable("products", SEED_PRODUCTS);
 
@@ -76,7 +77,17 @@ export async function decrementStock(items) {
     const product = await getProduct(item.product_id);
     if (!product) continue;
     const stock = Math.max(0, (product.stock ?? 0) - item.quantity);
-    if (isDemoMode) local.update(product.id, { stock });
+    if (isDemoMode) {
+      local.update(product.id, { stock });
+      if (stock <= LOW_STOCK_LEVEL && product.stock > LOW_STOCK_LEVEL) {
+        notifyLocal({
+          type: "low_stock",
+          title: `${product.name} is running low`,
+          body: `Only ${stock} left in stock.`,
+          link: `/admin/products/${product.id}`,
+        });
+      }
+    }
     else await supabase.from("products").update({ stock }).eq("id", product.id);
   }
 }

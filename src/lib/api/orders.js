@@ -1,6 +1,8 @@
 import { supabase, isDemoMode, unwrap, localTable } from "../db";
 import { getProduct, decrementStock } from "./products";
 import { getSettings } from "./settings";
+import { notifyLocal } from "./notifications";
+import { peso } from "../format";
 
 const local = localTable("orders", []);
 
@@ -71,6 +73,12 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
     total: subtotal + delivery_fee,
     payment_method,
     status: "pending",
+  });
+  notifyLocal({
+    type: "order",
+    title: `New order #${order_number}`,
+    body: `${customer.name} · ${peso(order.total)}`,
+    link: "/admin/orders",
   });
   return { id: order.id, order_number, total: order.total };
 }

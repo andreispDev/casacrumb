@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { countOrders } from "../lib/api/orders";
+import { useNotifications } from "./useNotifications";
+import { NotificationBell } from "./components/NotificationBell";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { TopNav } from "@astryxdesign/core/TopNav";
@@ -16,8 +18,9 @@ import { ADMIN_NAV } from "./nav";
 import { useAdminAuth } from "./AdminAuth";
 import { isDemoMode } from "../lib/db";
 
-export default function AdminLayout({ topEndContent }) {
+export default function AdminLayout() {
   const { pathname } = useLocation();
+  const notifications = useNotifications();
   const [counts, setCounts] = useState({});
 
   useEffect(() => {
@@ -28,7 +31,7 @@ export default function AdminLayout({ topEndContent }) {
     refresh();
     const timer = setInterval(refresh, 30000);
     return () => clearInterval(timer);
-  }, [pathname]);
+  }, [pathname, notifications.items.length]);
   const { session, signOut } = useAdminAuth();
 
   const isSelected = (item) =>
@@ -69,8 +72,11 @@ export default function AdminLayout({ topEndContent }) {
               icon={<Icon icon={item.icon} size="sm" />}
               isSelected={isSelected(item)}
               endContent={
-                item.badge && counts[item.badge] ? (
-                  <Badge label={String(counts[item.badge])} variant="orange" />
+                item.badge && { ...counts, unreadNotifications: notifications.unread }[item.badge] ? (
+                  <Badge
+                    label={String({ ...counts, unreadNotifications: notifications.unread }[item.badge])}
+                    variant="orange"
+                  />
                 ) : undefined
               }
             />
@@ -91,7 +97,7 @@ export default function AdminLayout({ topEndContent }) {
       }
       endContent={
         <HStack gap={2} align="center">
-          {topEndContent}
+          <NotificationBell notifications={notifications} />
           <Text type="supporting" color="secondary">
             {session?.user?.email}
           </Text>
@@ -119,7 +125,7 @@ export default function AdminLayout({ topEndContent }) {
       }
     >
       <section className="mx-auto w-full max-w-6xl p-4 md:p-8">
-        <Outlet />
+        <Outlet context={{ notifications }} />
       </section>
     </AppShell>
   );

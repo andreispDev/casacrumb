@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -20,10 +21,13 @@ export default function Overview() {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
 
+  // Refetch whenever a new notification (order, stock alert) arrives.
+  const liveKey = useOutletContext()?.notifications.items.length ?? 0;
+
   useEffect(() => {
     listProducts({ includeInactive: true }).then(setProducts).catch(() => {});
     listOrders().then(setOrders).catch(() => {});
-  }, []);
+  }, [liveKey]);
 
   const lowStock = products.filter((p) => p.is_active && p.stock <= 10);
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
