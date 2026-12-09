@@ -12,6 +12,7 @@ import { ArrowRight, Clock, Gift, Leaf, Star } from "lucide-react";
 import { listProducts } from "../../lib/api/products";
 import { listPosts } from "../../lib/api/blog";
 import { PostCard } from "../components/PostCard";
+import { subscribe } from "../../lib/api/subscribers";
 import { ProductCard } from "../components/ProductCard";
 import { Newsletter } from "../components/Newsletter";
 import { useStore } from "../StoreContext";
@@ -269,7 +270,7 @@ export default function Home() {
         </section>
       )}
 
-      <Newsletter />
+      <Newsletter onSubscribe={subscribe} />
     </VStack>
   );
 }

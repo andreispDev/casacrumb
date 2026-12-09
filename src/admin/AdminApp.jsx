@@ -9,6 +9,7 @@ import Analytics from "./pages/Analytics";
 import BlogPosts from "./pages/BlogPosts";
 import BlogEditor from "./pages/BlogEditor";
 import Notifications from "./pages/Notifications";
+import Subscribers from "./pages/Subscribers";
 import ProductEditor from "./pages/ProductEditor";
 import NotFound from "../store/pages/NotFound";
 
@@ -28,6 +29,7 @@ export default function AdminApp() {
           <Route path="orders" element={<Orders />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="subscribers" element={<Subscribers />} />
           <Route path="blog" element={<BlogPosts />} />
           <Route path="blog/new" element={<BlogEditor />} />
           <Route path="blog/:id" element={<BlogEditor />} />
