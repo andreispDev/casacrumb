@@ -1,8 +1,8 @@
-import doubledecadence from "../../assets/doubledecadence.png";
-import emeraldelation from "../../assets/emeraldelation.png";
-import velvetdream from "../../assets/velvetdream.png";
-import walnutroyale from "../../assets/walnutroyale.png";
-import campfirecrave from "../../assets/campfirecrave.png";
+const doubledecadence = "/products/doubledecadence.png";
+const emeraldelation = "/products/emeraldelation.png";
+const velvetdream = "/products/velvetdream.png";
+const walnutroyale = "/products/walnutroyale.png";
+const campfirecrave = "/products/campfirecrave.png";
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 

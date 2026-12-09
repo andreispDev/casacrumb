@@ -1,16 +1,46 @@
-# React + Vite
+# Casa Crumb
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Online store for Casa Crumb artisan cookies — a storefront and an admin panel
+built with React, Vite, the [Astryx](https://github.com/meta/astryx) design
+system and Supabase.
 
-Currently, two official plugins are available:
+## Quick start
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+With no Supabase keys the app runs in **demo mode**: products, orders and
+everything else are stored in your browser so you can try the whole site.
+Admin login in demo mode: any email, password `casacrumb`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Connect Supabase
 
-## Expanding the ESLint configuration
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run every file in `supabase/migrations/` in numeric order,
+   then `supabase/seed.sql`.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key
+   (Project Settings → API).
+4. Create your admin user: **Authentication → Users → Add user** (email +
+   password), then in the SQL editor:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'you@example.com';
+   ```
+
+5. Restart `npm run dev` and sign in at `/admin`.
+
+Row-level security is enabled on every table: visitors can read the catalogue
+and published posts and can place orders; only users listed in `admins` can
+manage the store.
+
+## Project layout
+
+| Path | What it holds |
+| --- | --- |
+| `src/lib/db.js` | Supabase client and the demo-mode local store |
+| `src/lib/api/` | One module per domain (products, settings, auth, …) |
+| `src/themes/crumb/` | The Casa Crumb Astryx theme (`npx astryx theme build src/themes/crumb/crumbTheme.js` after edits) |
+| `supabase/migrations/` | Database schema and policies |
