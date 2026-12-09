@@ -17,6 +17,8 @@ import { peso } from "../../lib/format";
 import { ProductCard } from "../components/ProductCard";
 import { useStore } from "../StoreContext";
 import NotFound from "./NotFound";
+import { MessengerIcon } from "../../components/BrandIcons";
+import { messengerLink } from "../../lib/facebook";
 
 const PERKS = [
   { icon: Clock, label: "Baked fresh after you order" },
@@ -127,6 +129,17 @@ function ProductDetail({ slug }) {
                   }}
                 />
               </HStack>
+              <Button
+                label="Ask about this cookie on Messenger"
+                variant="ghost"
+                icon={<Icon icon={MessengerIcon} size="sm" />}
+                href={messengerLink(
+                  settings.messenger_username,
+                  `Hi Casa Crumb! I have a question about ${product.name}.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
               {!soldOut && product.stock <= 10 && (
                 <Text color="accent" weight="medium">
                   Only {product.stock} left in today's batch.

@@ -4,6 +4,12 @@ import { StoreProvider, useStore } from "./StoreContext";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
 import { CartDrawer } from "./components/CartDrawer";
+import { MessengerButton } from "./components/MessengerButton";
+import { SocialLinks } from "./components/SocialLinks";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { MessengerIcon } from "../components/BrandIcons";
+import { messengerLink, orderMessage } from "../lib/facebook";
 
 function AnnouncementBar() {
   const { settings } = useStore();
@@ -17,6 +23,27 @@ function AnnouncementBar() {
   );
 }
 
+function StoreCart() {
+  const store = useStore();
+  const message = orderMessage(store);
+  return (
+    <CartDrawer
+      footerActions={
+        <Button
+          label="Order via Messenger"
+          variant="primary"
+          size="lg"
+          width="100%"
+          icon={<Icon icon={MessengerIcon} size="sm" />}
+          href={messengerLink(store.settings.messenger_username, message)}
+          target="_blank"
+          rel="noopener noreferrer"
+        />
+      }
+    />
+  );
+}
+
 export default function StoreLayout() {
   return (
     <StoreProvider>
@@ -25,8 +52,9 @@ export default function StoreLayout() {
       <main>
         <Outlet />
       </main>
-      <SiteFooter />
-      <CartDrawer />
+      <SiteFooter socialLinks={<SocialLinks />} />
+      <StoreCart />
+      <MessengerButton />
     </StoreProvider>
   );
 }

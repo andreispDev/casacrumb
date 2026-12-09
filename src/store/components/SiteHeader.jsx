@@ -10,6 +10,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { ShoppingBag, Menu } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useStore } from "../StoreContext";
+import { FacebookIcon } from "../../components/BrandIcons";
 
 const NAV_LINKS = [
   { label: "Shop", href: "/shop" },
@@ -50,6 +51,19 @@ export function SiteHeader() {
           }
           endContent={
             <span className="flex items-center gap-2">
+              {settings.facebook_page && (
+                <span className="hidden sm:inline-flex">
+                  <IconButton
+                    label="Casa Crumb on Facebook"
+                    tooltip="Follow us on Facebook"
+                    variant="ghost"
+                    icon={<Icon icon={FacebookIcon} size="sm" />}
+                    href={settings.facebook_page}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                </span>
+              )}
               <Button
                 label={`Bag (${count})`}
                 variant={count ? "primary" : "secondary"}
@@ -85,6 +99,13 @@ export function SiteHeader() {
               onClick={() => setMenuOpen(false)}
             />
           ))}
+        </SideNavSection>
+        <SideNavSection title="Connect">
+          {settings.facebook_page && (
+            <SideNavItem label="Facebook" href={settings.facebook_page} icon={<Icon icon={FacebookIcon} size="sm" />} />
+          )}
+          {settings.instagram && <SideNavItem label="Instagram" href={settings.instagram} />}
+          {settings.tiktok && <SideNavItem label="TikTok" href={settings.tiktok} />}
         </SideNavSection>
       </MobileNav>
     </header>
