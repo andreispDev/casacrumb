@@ -24,8 +24,13 @@ const PERKS = [
   { icon: Gift, label: "Hand-wrapped, ready to gift" },
 ];
 
-export default function ProductDetail() {
+/** Remount per slug so state resets when moving between products. */
+export default function ProductDetailRoute() {
   const { slug } = useParams();
+  return <ProductDetail key={slug} slug={slug} />;
+}
+
+function ProductDetail({ slug }) {
   const { addToCart, setCartOpen, settings } = useStore();
   const [product, setProduct] = useState(undefined);
   const [related, setRelated] = useState([]);
@@ -33,8 +38,6 @@ export default function ProductDetail() {
 
   useEffect(() => {
     let alive = true;
-    setProduct(undefined);
-    setQty(1);
     getProduct(slug)
       .then((p) => alive && setProduct(p && p.is_active ? p : null))
       .catch(() => alive && setProduct(null));
