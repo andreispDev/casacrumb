@@ -31,12 +31,14 @@ export function SiteFooter({ socialLinks }) {
   ];
 
   return (
-    <footer className="mt-24 bg-surface">
-      <span className="mx-auto block max-w-6xl px-4 py-14">
+    <footer className="mt-24 border-t border-border bg-surface">
+      <span className="mx-auto block max-w-7xl px-4 py-14">
         <VStack gap={8}>
           <Grid columns={{ minWidth: 220 }} gap={8}>
             <VStack gap={3}>
-              <Heading level={2}>{settings.store_name}</Heading>
+              <Heading level={2} type="display-3" weight="bold">
+                {settings.store_name}
+              </Heading>
               <Text color="secondary">{settings.tagline}</Text>
               {socialLinks}
             </VStack>
@@ -53,6 +55,9 @@ export function SiteFooter({ socialLinks }) {
               </VStack>
             ))}
           </Grid>
+          <span className="cc-wordmark block select-none text-center text-accent-bg opacity-25" aria-hidden="true">
+            {settings.store_name}
+          </span>
           <Divider />
           <HStack justify="between" wrap="wrap" gap={2}>
             <Text type="supporting" color="secondary">

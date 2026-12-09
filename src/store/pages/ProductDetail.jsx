@@ -49,7 +49,7 @@ function ProductDetail({ slug }) {
       })
       .catch(() => alive && setProduct(null));
     listProducts()
-      .then((rows) => alive && setRelated(rows.filter((p) => p.slug !== slug).slice(0, 3)))
+      .then((rows) => alive && setRelated(rows.filter((p) => p.slug !== slug).slice(0, 4)))
       .catch(() => {});
     return () => {
       alive = false;
@@ -68,7 +68,7 @@ function ProductDetail({ slug }) {
   const soldOut = product && product.stock <= 0;
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-8">
+    <section className="mx-auto w-full max-w-7xl px-4 pt-8">
       <VStack gap={10}>
         <Breadcrumbs>
           <BreadcrumbItem href="/">Home</BreadcrumbItem>
@@ -81,7 +81,7 @@ function ProductDetail({ slug }) {
             <img
               src={product.image_url}
               alt={product.name}
-              className="aspect-square w-full rounded-xl bg-muted object-cover shadow-md"
+              className="aspect-square w-full rounded-3xl bg-muted object-cover"
             />
           ) : (
             <Skeleton height={480} />
@@ -91,7 +91,7 @@ function ProductDetail({ slug }) {
             <VStack gap={5}>
               <HStack gap={2}>
                 <Badge label={product.category} />
-                {product.tag && <Badge label={product.tag} variant="orange" />}
+                {product.tag && <Badge label={product.tag} variant="red" />}
               </HStack>
               <Heading level={1} type="display-2">
                 {product.name}
@@ -172,9 +172,9 @@ function ProductDetail({ slug }) {
         {related.length > 0 && (
           <VStack gap={5}>
             <Heading level={2}>You might also love</Heading>
-            <Grid columns={{ minWidth: 260 }} gap={5}>
+            <Grid columns={{ minWidth: 220, max: 4 }} gap={5}>
               {related.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard key={p.id} product={p} variant="compact" />
               ))}
             </Grid>
           </VStack>

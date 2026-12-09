@@ -16,7 +16,7 @@ export default function Blog() {
   }, []);
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-10">
+    <section className="mx-auto w-full max-w-7xl px-4 pt-10">
       <VStack gap={8}>
         <VStack gap={2}>
           <Text type="label" color="accent" weight="semibold">

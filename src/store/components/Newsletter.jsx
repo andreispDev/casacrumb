@@ -31,11 +31,11 @@ export function Newsletter({ onSubscribe }) {
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-4">
-      <span className="block rounded-xl border border-border bg-surface px-6 py-14 md:px-14">
+    <section className="mx-auto w-full max-w-7xl px-4">
+      <span className="cc-glow block overflow-hidden rounded-3xl border border-border bg-surface px-6 py-16 md:px-14">
         <VStack gap={5} align="center">
           <Heading level={2} type="display-2" justify="center">
-            Get the sweetest updates
+            Be first to the next batch
           </Heading>
           <Text type="large" color="secondary" justify="center">
             New flavors, seasonal drops and members-only offers — no spam, just cookies.
@@ -53,13 +53,15 @@ export function Newsletter({ onSubscribe }) {
                 size="lg"
                 status={state === "error" ? { type: "error", message } : undefined}
               />
-              <Button
-                type="submit"
-                label="Subscribe"
-                size="lg"
-                variant="primary"
-                isLoading={state === "saving"}
-              />
+              <span className="shrink-0">
+                <Button
+                  type="submit"
+                  label="Subscribe"
+                  size="lg"
+                  variant="primary"
+                  isLoading={state === "saving"}
+                />
+              </span>
             </HStack>
           </form>
           {state === "done" && (

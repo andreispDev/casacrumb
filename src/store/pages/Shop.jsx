@@ -26,7 +26,7 @@ export default function Shop() {
   const { settings } = useStore();
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState(null);
-  const [query, setQuery] = useState("");
+  const query = params.get("q") || "";
   const [sort, setSort] = useState("featured");
   const category = params.get("category") || "All";
 
@@ -55,6 +55,14 @@ export default function Shop() {
     return [...rows].sort(by);
   }, [products, query, category, sort]);
 
+  // Keep ?q= in step with the box so header searches and shared links work.
+  const setQuery = (q) => {
+    const next = new URLSearchParams(params);
+    if (q) next.set("q", q);
+    else next.delete("q");
+    setParams(next, { replace: true });
+  };
+
   const setCategory = (c) => {
     const next = new URLSearchParams(params);
     if (c === "All") next.delete("category");
@@ -63,18 +71,25 @@ export default function Shop() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-10">
+    <VStack gap={8}>
+      <section className="cc-glow border-b border-border">
+        <span className="mx-auto block max-w-7xl px-4 pb-12 pt-14">
+          <VStack gap={3}>
+            <Text type="label" color="accent" weight="semibold">
+              Shop
+            </Text>
+            <Heading level={1} type="display-1">
+              {category === "All" ? "The full collection" : category}
+            </Heading>
+            <Text type="large" color="secondary">
+              Every cookie is baked to order. Mix and match — free delivery over{" "}
+              {peso(settings.free_delivery_min)}.
+            </Text>
+          </VStack>
+        </span>
+      </section>
+    <section className="mx-auto w-full max-w-7xl px-4">
       <VStack gap={6}>
-        <VStack gap={2}>
-          <Heading level={1} type="display-2">
-            The full collection
-          </Heading>
-          <Text type="large" color="secondary">
-            Every cookie is baked to order. Mix and match — free delivery over{" "}
-            {peso(settings.free_delivery_min)}.
-          </Text>
-        </VStack>
-
         <HStack gap={3} wrap="wrap" align="end" justify="between">
           <SegmentedControl label="Category" value={category} onChange={setCategory}>
             {categories.map((c) => (
@@ -104,8 +119,15 @@ export default function Shop() {
           </HStack>
         </HStack>
 
+        {products !== null && (
+          <Text type="supporting" color="secondary">
+            {visible.length} {visible.length === 1 ? "cookie" : "cookies"}
+            {query.trim() ? ` matching “${query.trim()}”` : ""}
+          </Text>
+        )}
+
         {products === null ? (
-          <Grid columns={{ minWidth: 260 }} gap={5}>
+          <Grid columns={{ minWidth: 240, max: 4 }} gap={6}>
             {[0, 1, 2, 3].map((i) => (
               <Skeleton key={i} height={420} />
             ))}
@@ -125,7 +147,7 @@ export default function Shop() {
             }
           />
         ) : (
-          <Grid columns={{ minWidth: 260 }} gap={5}>
+          <Grid columns={{ minWidth: 240, max: 4 }} gap={6}>
             {visible.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -133,5 +155,6 @@ export default function Shop() {
         )}
       </VStack>
     </section>
+    </VStack>
   );
 }

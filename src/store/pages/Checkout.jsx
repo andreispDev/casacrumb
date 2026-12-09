@@ -102,7 +102,7 @@ export default function Checkout() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-10">
+    <section className="mx-auto w-full max-w-7xl px-4 pt-10">
       <form onSubmit={submit}>
         <VStack gap={6}>
           <Heading level={1} type="display-2">
