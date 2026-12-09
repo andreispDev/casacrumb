@@ -3,6 +3,7 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
 import { Table, pixel, proportional } from "@astryxdesign/core/Table";
 import { Badge } from "@astryxdesign/core/Badge";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
@@ -25,6 +26,7 @@ export default function Overview() {
       <PageHeader
         title="Dashboard"
         description="A quick look at how the bakery is doing."
+        actions={<Button label="Add product" variant="primary" href="/admin/products/new" />}
       />
       <Grid columns={{ minWidth: 200 }} gap={4}>
         <StatCard
@@ -52,6 +54,7 @@ export default function Overview() {
             <Heading level={2} accessibilityLevel={2}>
               Running low
             </Heading>
+            <Button label="Manage stock" variant="ghost" href="/admin/products" />
           </HStack>
           {lowStock.length === 0 ? (
             <Text color="secondary">Every cookie is well stocked.</Text>

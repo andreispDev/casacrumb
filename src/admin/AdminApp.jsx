@@ -3,6 +3,8 @@ import { AdminAuthProvider, RequireAdmin } from "./AdminAuth";
 import AdminLayout from "./AdminLayout";
 import Login from "./pages/Login";
 import Overview from "./pages/Overview";
+import Products from "./pages/Products";
+import ProductEditor from "./pages/ProductEditor";
 import NotFound from "../store/pages/NotFound";
 
 export default function AdminApp() {
@@ -18,6 +20,9 @@ export default function AdminApp() {
           }
         >
           <Route index element={<Overview />} />
+          <Route path="products" element={<Products />} />
+          <Route path="products/new" element={<ProductEditor />} />
+          <Route path="products/:id" element={<ProductEditor />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
