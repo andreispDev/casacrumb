@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getSettings } from "../lib/api/settings";
 import { DEFAULT_SETTINGS } from "../lib/seed";
+import { track } from "../lib/api/analytics";
 
 const StoreContext = createContext(null);
 const CART_KEY = "casacrumb:cart";
@@ -48,6 +49,7 @@ export function StoreProvider({ children }) {
       isCartOpen,
       setCartOpen,
       addToCart(product, quantity = 1) {
+        track("add_to_cart", { product_id: product.id, value: Number(product.price) * quantity });
         setCart((prev) => {
           const existing = prev.find((i) => i.product_id === product.id);
           if (existing) {

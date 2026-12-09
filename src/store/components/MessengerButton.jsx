@@ -3,6 +3,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { MessengerIcon } from "../../components/BrandIcons";
 import { messengerLink } from "../../lib/facebook";
 import { useStore } from "../StoreContext";
+import { track } from "../../lib/api/analytics";
 
 /** Floating "Message us" button that opens a Messenger chat with the page. */
 export function MessengerButton() {
@@ -19,6 +20,7 @@ export function MessengerButton() {
         href={messengerLink(settings.messenger_username, "Hi Casa Crumb! I have a question.")}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => track("messenger_click")}
       />
     </span>
   );

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { track } from "../../lib/api/analytics";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -45,6 +46,12 @@ export default function Checkout() {
   const [submitError, setSubmitError] = useState("");
   const [isPlacing, setPlacing] = useState(false);
 
+  useEffect(() => {
+    if (cart.length) track("checkout_start", { value: total });
+    // Track once per visit to the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const set = (field) => (value) => setForm((f) => ({ ...f, [field]: value }));
   const err = (field) => (errors[field] ? { type: "error", message: errors[field] } : undefined);
 
@@ -75,6 +82,7 @@ export default function Checkout() {
     setSubmitError("");
     try {
       const order = await placeOrder({ customer: form, items: cart, payment_method: payment });
+      track("purchase", { value: order.total });
       const receipt = {
         ...order,
         customer: form,

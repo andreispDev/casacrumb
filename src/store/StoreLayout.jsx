@@ -1,4 +1,6 @@
-import { Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { track } from "../lib/api/analytics";
 import { Text } from "@astryxdesign/core/Text";
 import { StoreProvider, useStore } from "./StoreContext";
 import { SiteHeader } from "./components/SiteHeader";
@@ -21,6 +23,14 @@ function AnnouncementBar() {
       </Text>
     </p>
   );
+}
+
+function PageTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    track("page_view", { path: pathname });
+  }, [pathname]);
+  return null;
 }
 
 function StoreCart() {
@@ -46,6 +56,7 @@ function StoreCart() {
             href={messengerLink(store.settings.messenger_username, message)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track("messenger_click", { value: store.total })}
           />
         </>
       }
@@ -56,6 +67,7 @@ function StoreCart() {
 export default function StoreLayout() {
   return (
     <StoreProvider>
+      <PageTracker />
       <AnnouncementBar />
       <SiteHeader />
       <main>

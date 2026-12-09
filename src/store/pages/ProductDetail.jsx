@@ -19,6 +19,7 @@ import { useStore } from "../StoreContext";
 import NotFound from "./NotFound";
 import { MessengerIcon } from "../../components/BrandIcons";
 import { messengerLink } from "../../lib/facebook";
+import { track } from "../../lib/api/analytics";
 
 const PERKS = [
   { icon: Clock, label: "Baked fresh after you order" },
@@ -41,7 +42,11 @@ function ProductDetail({ slug }) {
   useEffect(() => {
     let alive = true;
     getProduct(slug)
-      .then((p) => alive && setProduct(p && p.is_active ? p : null))
+      .then((p) => {
+        if (!alive) return;
+        setProduct(p && p.is_active ? p : null);
+        if (p?.is_active) track("product_view", { product_id: p.id });
+      })
       .catch(() => alive && setProduct(null));
     listProducts()
       .then((rows) => alive && setRelated(rows.filter((p) => p.slug !== slug).slice(0, 3)))
@@ -139,6 +144,7 @@ function ProductDetail({ slug }) {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => track("messenger_click", { product_id: product.id })}
               />
               {!soldOut && product.stock <= 10 && (
                 <Text color="accent" weight="medium">

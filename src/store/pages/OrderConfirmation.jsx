@@ -12,6 +12,7 @@ import { messengerLink, orderMessage } from "../../lib/facebook";
 import { PAYMENT_METHODS } from "../../lib/api/orders";
 import { peso } from "../../lib/format";
 import { useStore } from "../StoreContext";
+import { track } from "../../lib/api/analytics";
 
 function readReceipt(state, number) {
   if (state) return state;
@@ -61,6 +62,7 @@ export default function OrderConfirmation() {
             href={messengerLink(settings.messenger_username, message)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track("messenger_click")}
           />
           {receipt && (
             <VStack gap={3} width="100%">

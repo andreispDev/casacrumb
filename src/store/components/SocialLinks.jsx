@@ -9,6 +9,7 @@ import {
 } from "../../components/BrandIcons";
 import { messengerLink } from "../../lib/facebook";
 import { useStore } from "../StoreContext";
+import { track } from "../../lib/api/analytics";
 
 export function SocialLinks({ size = "md" }) {
   const { settings } = useStore();
@@ -36,6 +37,7 @@ export function SocialLinks({ size = "md" }) {
           href={l.href}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => l.icon === MessengerIcon && track("messenger_click")}
         />
       ))}
     </HStack>
