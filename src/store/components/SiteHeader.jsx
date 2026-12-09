@@ -11,7 +11,7 @@ import { ShoppingBag, Menu } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useStore } from "../StoreContext";
 
-export const NAV_LINKS = [
+const NAV_LINKS = [
   { label: "Shop", href: "/shop" },
   { label: "Our Story", href: "/#story" },
   { label: "Reviews", href: "/#reviews" },
