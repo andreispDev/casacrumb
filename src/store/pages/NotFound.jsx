@@ -1,0 +1,15 @@
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Button } from "@astryxdesign/core/Button";
+
+export default function NotFound() {
+  return (
+    <section className="mx-auto max-w-xl px-4 py-24">
+      <EmptyState
+        headingLevel={1}
+        title="This page crumbled"
+        description="We couldn't find what you were looking for."
+        actions={<Button label="Back to the shop" variant="primary" href="/shop" />}
+      />
+    </section>
+  );
+}

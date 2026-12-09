@@ -203,7 +203,7 @@
     --color-overlay: light-dark(#00000080, #000000CC);
     --color-overlay-hover: light-dark(#0000000d, #ffffff0d);
     --color-overlay-pressed: light-dark(#0000001a, #ffffff1a);
-    --color-text-primary: light-dark(#000000, #ffffff);
+    --color-text-primary: light-dark(#2B1A10, #FBF3EA);
     --color-text-secondary: light-dark(#544335, #ad9a88);
     --color-text-disabled: light-dark(#a08c7a, #5f4f43);
     --color-text-accent: light-dark(#7b3f20, #ffb28b);

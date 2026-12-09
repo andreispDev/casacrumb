@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Button } from "@astryxdesign/core/Button";
+import { VStack, HStack } from "@astryxdesign/core/Stack";
+
+/** Email sign-up. `onSubscribe(email)` saves it; without one it only confirms. */
+export function Newsletter({ onSubscribe }) {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState("idle"); // idle | saving | done | error
+  const [message, setMessage] = useState("");
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setState("error");
+      setMessage("Enter a valid email address.");
+      return;
+    }
+    setState("saving");
+    try {
+      await onSubscribe?.(email);
+      setState("done");
+      setMessage("You're on the list. Watch your inbox for fresh drops.");
+      setEmail("");
+    } catch (err) {
+      setState("error");
+      setMessage(err.message || "Something went wrong. Try again.");
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-6xl px-4">
+      <span className="block rounded-xl border border-border bg-surface px-6 py-14 md:px-14">
+        <VStack gap={5} align="center">
+          <Heading level={2} type="display-2" justify="center">
+            Get the sweetest updates
+          </Heading>
+          <Text type="large" color="secondary" justify="center">
+            New flavors, seasonal drops and members-only offers — no spam, just cookies.
+          </Text>
+          <form onSubmit={submit} className="w-full max-w-md">
+            <HStack gap={2} align="end">
+              <TextInput
+                label="Email address"
+                isLabelHidden
+                type="email"
+                placeholder="you@email.com"
+                value={email}
+                onChange={setEmail}
+                width="100%"
+                size="lg"
+                status={state === "error" ? { type: "error", message } : undefined}
+              />
+              <Button
+                type="submit"
+                label="Subscribe"
+                size="lg"
+                variant="primary"
+                isLoading={state === "saving"}
+              />
+            </HStack>
+          </form>
+          {state === "done" && (
+            <Text color="accent" weight="medium">
+              {message}
+            </Text>
+          )}
+        </VStack>
+      </span>
+    </section>
+  );
+}

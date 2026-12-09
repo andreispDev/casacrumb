@@ -20,6 +20,9 @@ export const crumbTheme = defineTheme({
     },
   },
   radius: { base: 6, multiplier: 1.4 },
+  tokens: {
+    "--color-text-primary": ["#2B1A10", "#FBF3EA"],
+  },
 });
 
-export const colorModes = ["light", "dark"];
+export const colorModes = ["light"];

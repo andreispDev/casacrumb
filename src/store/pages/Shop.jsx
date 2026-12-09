@@ -1,0 +1,133 @@
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Button } from "@astryxdesign/core/Button";
+import { VStack, HStack } from "@astryxdesign/core/Stack";
+import { listProducts } from "../../lib/api/products";
+import { ProductCard } from "../components/ProductCard";
+
+const SORTS = [
+  { value: "featured", label: "Featured" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+  { value: "name", label: "Name" },
+];
+
+export default function Shop() {
+  const [params, setParams] = useSearchParams();
+  const [products, setProducts] = useState(null);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("featured");
+  const category = params.get("category") || "All";
+
+  useEffect(() => {
+    listProducts().then(setProducts).catch(() => setProducts([]));
+  }, []);
+
+  const categories = useMemo(
+    () => ["All", ...new Set((products || []).map((p) => p.category))],
+    [products],
+  );
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const rows = (products || []).filter(
+      (p) =>
+        (category === "All" || p.category === category) &&
+        (!q || `${p.name} ${p.description} ${p.tag}`.toLowerCase().includes(q)),
+    );
+    const by = {
+      featured: (a, b) => Number(b.is_featured) - Number(a.is_featured) || a.sort_order - b.sort_order,
+      "price-asc": (a, b) => a.price - b.price,
+      "price-desc": (a, b) => b.price - a.price,
+      name: (a, b) => a.name.localeCompare(b.name),
+    }[sort];
+    return [...rows].sort(by);
+  }, [products, query, category, sort]);
+
+  const setCategory = (c) => {
+    const next = new URLSearchParams(params);
+    if (c === "All") next.delete("category");
+    else next.set("category", c);
+    setParams(next, { replace: true });
+  };
+
+  return (
+    <section className="mx-auto w-full max-w-6xl px-4 pt-10">
+      <VStack gap={6}>
+        <VStack gap={2}>
+          <Heading level={1} type="display-2">
+            The full collection
+          </Heading>
+          <Text type="large" color="secondary">
+            Every cookie is baked to order. Mix and match — free delivery over ₱1,200.
+          </Text>
+        </VStack>
+
+        <HStack gap={3} wrap="wrap" align="end" justify="between">
+          <SegmentedControl label="Category" value={category} onChange={setCategory}>
+            {categories.map((c) => (
+              <SegmentedControlItem key={c} value={c} label={c} />
+            ))}
+          </SegmentedControl>
+          <HStack gap={2} wrap="wrap" align="end">
+            <TextInput
+              label="Search cookies"
+              isLabelHidden
+              type="search"
+              startIcon="search"
+              placeholder="Search cookies"
+              value={query}
+              onChange={setQuery}
+              hasClear
+              width={240}
+            />
+            <Selector
+              label="Sort by"
+              isLabelHidden
+              options={SORTS}
+              value={sort}
+              onChange={(v) => setSort(v || "featured")}
+              width={200}
+            />
+          </HStack>
+        </HStack>
+
+        {products === null ? (
+          <Grid columns={{ minWidth: 260 }} gap={5}>
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} height={420} />
+            ))}
+          </Grid>
+        ) : visible.length === 0 ? (
+          <EmptyState
+            title="No cookies match"
+            description="Try another search or category."
+            actions={
+              <Button
+                label="Clear filters"
+                onClick={() => {
+                  setQuery("");
+                  setCategory("All");
+                }}
+              />
+            }
+          />
+        ) : (
+          <Grid columns={{ minWidth: 260 }} gap={5}>
+            {visible.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </Grid>
+        )}
+      </VStack>
+    </section>
+  );
+}

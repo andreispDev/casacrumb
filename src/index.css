@@ -19,3 +19,28 @@ body {
   background: var(--color-background-body);
   color: var(--color-text-primary);
 }
+
+/* Marquee strip on the home page. */
+@keyframes cc-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.cc-marquee {
+  animation: cc-marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-marquee {
+    animation: none;
+  }
+}
+
+/* Long-form blog and product copy. */
+.cc-prose p {
+  margin-block: 0 1em;
+}

@@ -15,3 +15,7 @@ export const themes = {
 };
 
 export const defaultThemeSlug = "crumb";
+
+export const themeModes = {
+  "crumb": "light",
+};
