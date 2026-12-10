@@ -30,3 +30,4 @@ dist-ssr
 
 # Agent skills: restore with `npx skills install` (see skills-lock.json)
 .claude/skills/
+.agents/
