@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Agent skills: restore with `npx skills install` (see skills-lock.json)
+.claude/skills/
