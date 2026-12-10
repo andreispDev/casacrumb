@@ -20,12 +20,20 @@ import { Phone, RefreshCw } from "lucide-react";
 import {
   listOrders,
   updateOrderStatus,
+  setPaymentStatus,
+  paymentInfo,
   ORDER_STATUSES,
   PAYMENT_METHODS,
   statusInfo,
 } from "../../lib/api/orders";
 import { dateTime, peso, shortDate } from "../../lib/format";
 import { PageHeader } from "../components/PageHeader";
+
+export function PaymentBadge({ order }) {
+  const p = paymentInfo(order.payment_status);
+  const method = order.payment_method === "gcash" ? "GCash" : "COD";
+  return <Badge label={`${method}: ${p.label}`} variant={p.variant} />;
+}
 
 export function StatusBadge({ status }) {
   const s = statusInfo(status);
@@ -50,10 +58,32 @@ export default function Orders() {
   }, []);
 
   const tabs = [
-    { value: "open", label: "Open", match: (o) => !["completed", "cancelled"].includes(o.status) },
-    { value: "pending", label: "Pending", match: (o) => o.status === "pending" },
-    { value: "completed", label: "Completed", match: (o) => o.status === "completed" },
-    { value: "cancelled", label: "Cancelled", match: (o) => o.status === "cancelled" },
+    {
+      value: "open",
+      label: "Open",
+      match: (o) => !["completed", "cancelled"].includes(o.status),
+    },
+    {
+      value: "pending",
+      label: "Pending",
+      match: (o) => o.status === "pending",
+    },
+    {
+      value: "to_check",
+      label: "Check payment",
+      match: (o) =>
+        o.status !== "cancelled" && o.payment_status === "submitted",
+    },
+    {
+      value: "completed",
+      label: "Completed",
+      match: (o) => o.status === "completed",
+    },
+    {
+      value: "cancelled",
+      label: "Cancelled",
+      match: (o) => o.status === "cancelled",
+    },
     { value: "all", label: "All", match: () => true },
   ];
 
@@ -71,12 +101,32 @@ export default function Orders() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, tab, query]);
 
+  const changePayment = async (order, payment_status) => {
+    try {
+      const updated = await setPaymentStatus(order.id, payment_status);
+      const patch = { ...updated, payment_status };
+      setOrders((rows) =>
+        rows.map((r) => (r.id === order.id ? { ...r, ...patch } : r)),
+      );
+      setSelected((s) => (s?.id === order.id ? { ...s, ...patch } : s));
+      showToast({
+        body: `Order #${order.order_number} marked ${paymentInfo(payment_status).label.toLowerCase()}`,
+      });
+    } catch (e) {
+      showToast({ body: e.message, type: "error" });
+    }
+  };
+
   const changeStatus = async (order, status) => {
     try {
       const updated = await updateOrderStatus(order.id, status);
-      setOrders((rows) => rows.map((r) => (r.id === order.id ? { ...r, ...updated, status } : r)));
+      setOrders((rows) =>
+        rows.map((r) => (r.id === order.id ? { ...r, ...updated, status } : r)),
+      );
       setSelected((s) => (s?.id === order.id ? { ...s, status } : s));
-      showToast({ body: `Order #${order.order_number} marked ${statusInfo(status).label.toLowerCase()}` });
+      showToast({
+        body: `Order #${order.order_number} marked ${statusInfo(status).label.toLowerCase()}`,
+      });
     } catch (e) {
       showToast({ body: e.message, type: "error" });
     }
@@ -101,7 +151,8 @@ export default function Orders() {
         <VStack gap={0.5}>
           <Text weight="medium">{o.customer_name}</Text>
           <Text type="supporting" color="secondary">
-            {o.items.reduce((n, i) => n + i.quantity, 0)} cookies · {o.customer_phone}
+            {o.items.reduce((n, i) => n + i.quantity, 0)} cookies ·{" "}
+            {o.customer_phone}
           </Text>
         </VStack>
       ),
@@ -110,13 +161,25 @@ export default function Orders() {
       key: "created_at",
       header: "Placed",
       width: pixel(150),
-      renderCell: (o) => <Text color="secondary">{dateTime(o.created_at)}</Text>,
+      renderCell: (o) => (
+        <Text color="secondary">{dateTime(o.created_at)}</Text>
+      ),
     },
     {
       key: "total",
       header: "Total",
       width: pixel(110),
-      renderCell: (o) => <Text hasTabularNumbers weight="medium">{peso(o.total)}</Text>,
+      renderCell: (o) => (
+        <Text hasTabularNumbers weight="medium">
+          {peso(o.total)}
+        </Text>
+      ),
+    },
+    {
+      key: "payment",
+      header: "Payment",
+      width: pixel(170),
+      renderCell: (o) => <PaymentBadge order={o} />,
     },
     {
       key: "status",
@@ -127,7 +190,10 @@ export default function Orders() {
           label={`Status of order ${o.order_number}`}
           isLabelHidden
           size="sm"
-          options={ORDER_STATUSES.map((s) => ({ value: s.value, label: s.label }))}
+          options={ORDER_STATUSES.map((s) => ({
+            value: s.value,
+            label: s.label,
+          }))}
           value={o.status}
           onChange={(v) => v && v !== o.status && changeStatus(o, v)}
           width={170}
@@ -142,12 +208,22 @@ export default function Orders() {
         title="Orders"
         description="Confirm, bake and deliver. Update the status as each order moves along."
         actions={
-          <Button label="Refresh" icon={<Icon icon={RefreshCw} size="sm" />} onClick={load} />
+          <Button
+            label="Refresh"
+            icon={<Icon icon={RefreshCw} size="sm" />}
+            onClick={load}
+          />
         }
       />
       <Card padding={0}>
         <VStack gap={0}>
-          <HStack justify="between" align="center" wrap="wrap" gap={3} padding={4}>
+          <HStack
+            justify="between"
+            align="center"
+            wrap="wrap"
+            gap={3}
+            padding={4}
+          >
             <TabList value={tab} onChange={setTab}>
               {tabs.map((t) => (
                 <Tab
@@ -182,7 +258,11 @@ export default function Orders() {
             emptyState={
               <EmptyState
                 title={orders === null ? "Loading…" : "No orders here"}
-                description={orders === null ? undefined : "New orders from the shop will appear here."}
+                description={
+                  orders === null
+                    ? undefined
+                    : "New orders from the shop will appear here."
+                }
                 isCompact
               />
             }
@@ -216,9 +296,14 @@ export default function Orders() {
             </HStack>
             <Selector
               label="Status"
-              options={ORDER_STATUSES.map((s) => ({ value: s.value, label: s.label }))}
+              options={ORDER_STATUSES.map((s) => ({
+                value: s.value,
+                label: s.label,
+              }))}
               value={selected.status}
-              onChange={(v) => v && v !== selected.status && changeStatus(selected, v)}
+              onChange={(v) =>
+                v && v !== selected.status && changeStatus(selected, v)
+              }
               width="100%"
             />
             <Divider />
@@ -231,16 +316,76 @@ export default function Orders() {
                 {selected.customer_phone}
               </Link>
               {selected.customer_email && (
-                <Link href={`mailto:${selected.customer_email}`}>{selected.customer_email}</Link>
+                <Link href={`mailto:${selected.customer_email}`}>
+                  {selected.customer_email}
+                </Link>
               )}
-              <Text color="secondary">{selected.address}</Text>
-              {selected.delivery_date && (
-                <Text color="secondary">Deliver on {shortDate(selected.delivery_date)}</Text>
-              )}
-              {selected.notes && <Text color="secondary">“{selected.notes}”</Text>}
               <Text color="secondary">
-                Payment: {PAYMENT_METHODS.find((m) => m.value === selected.payment_method)?.label}
+                {selected.address}
+                {selected.town ? `, ${selected.town}` : ""}
               </Text>
+              {selected.delivery_date && (
+                <Text color="secondary">
+                  Deliver on {shortDate(selected.delivery_date)}
+                </Text>
+              )}
+              {selected.notes && (
+                <Text color="secondary">“{selected.notes}”</Text>
+              )}
+            </VStack>
+            <Divider />
+            <VStack gap={2}>
+              <HStack justify="between" align="center">
+                <Text type="label" weight="semibold">
+                  Payment:{" "}
+                  {PAYMENT_METHODS.find(
+                    (m) => m.value === selected.payment_method,
+                  )?.label || selected.payment_method}
+                </Text>
+                <PaymentBadge order={selected} />
+              </HStack>
+              {selected.payment_method === "gcash" && (
+                <>
+                  <Text color="secondary">
+                    {selected.payment_status === "paid"
+                      ? `Reference ${selected.payment_ref || "none"}. Paid${selected.paid_at ? ` ${dateTime(selected.paid_at)}` : ""}.`
+                      : selected.payment_ref
+                        ? `Reference ${selected.payment_ref}. Check it in your GCash app before marking paid.`
+                        : selected.pay_by
+                          ? `No reference yet. Cancels automatically at ${dateTime(selected.pay_by)} if unpaid.`
+                          : "No reference yet."}
+                  </Text>
+                </>
+              )}
+              {selected.payment_method === "cod" &&
+                selected.status === "pending" && (
+                  <Text color="secondary">
+                    Call or message the customer to confirm before baking.
+                  </Text>
+                )}
+              {selected.cancel_reason && (
+                <Text color="secondary">
+                  Cancelled: {selected.cancel_reason}
+                </Text>
+              )}
+              <HStack gap={2} wrap="wrap">
+                {selected.payment_status !== "paid" &&
+                  selected.status !== "cancelled" && (
+                    <Button
+                      label="Mark paid"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => changePayment(selected, "paid")}
+                    />
+                  )}
+                {selected.payment_status === "paid" && (
+                  <Button
+                    label="Mark refunded"
+                    size="sm"
+                    onClick={() => changePayment(selected, "refunded")}
+                  />
+                )}
+              </HStack>
             </VStack>
             <Divider />
             <VStack gap={2}>
@@ -257,7 +402,9 @@ export default function Orders() {
               ))}
               <HStack justify="between">
                 <Text color="secondary">Delivery</Text>
-                <Text hasTabularNumbers>{selected.delivery_fee ? peso(selected.delivery_fee) : "Free"}</Text>
+                <Text hasTabularNumbers>
+                  {selected.delivery_fee ? peso(selected.delivery_fee) : "Free"}
+                </Text>
               </HStack>
               <HStack justify="between">
                 <Text weight="semibold">Total</Text>

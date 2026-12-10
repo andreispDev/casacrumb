@@ -18,10 +18,52 @@ export const ORDER_STATUSES = [
 ];
 
 export const PAYMENT_METHODS = [
-  { value: "cod", label: "Cash on delivery" },
   { value: "gcash", label: "GCash" },
-  { value: "bank_transfer", label: "Bank transfer" },
+  { value: "cod", label: "Cash on delivery" },
 ];
+
+export const PAYMENT_STATUSES = [
+  { value: "unpaid", label: "Unpaid", variant: "warning" },
+  { value: "submitted", label: "Reference sent", variant: "info" },
+  { value: "paid", label: "Paid", variant: "success" },
+  { value: "refunded", label: "Refunded", variant: "neutral" },
+];
+
+export const paymentInfo = (value) =>
+  PAYMENT_STATUSES.find((s) => s.value === value) || PAYMENT_STATUSES[0];
+
+export const DEFAULT_COD_MAX = 2000;
+export const DEFAULT_PAY_HOURS = 12;
+
+/** Why a payment method can't be used for this total, or null. */
+export function paymentProblem(method, total, settings = {}) {
+  if (!PAYMENT_METHODS.some((m) => m.value === method)) return "Choose GCash or cash on delivery.";
+  const codMax = Number(settings.cod_max ?? DEFAULT_COD_MAX);
+  if (method === "cod" && codMax > 0 && total > codMax) {
+    return `Cash on delivery is for orders up to ${peso(codMax)}. Please pay with GCash.`;
+  }
+  return null;
+}
+
+/** GCash references are 13 digits; allow spaces the app shows between groups. */
+export const cleanGcashRef = (ref) => String(ref || "").replace(/\D/g, "");
+export const isGcashRef = (ref) => /^\d{13}$/.test(cleanGcashRef(ref));
+
+/** Cancel GCash orders still unpaid past their pay-by time (demo mode). */
+function expireUnpaid() {
+  const now = new Date().toISOString();
+  for (const o of local.all()) {
+    if (
+      o.payment_method === "gcash" &&
+      o.status === "pending" &&
+      o.payment_status === "unpaid" &&
+      o.pay_by &&
+      o.pay_by < now
+    ) {
+      local.update(o.id, { status: "cancelled", cancel_reason: "GCash payment not received in time" });
+    }
+  }
+}
 
 export const statusInfo = (value) =>
   ORDER_STATUSES.find((s) => s.value === value) || ORDER_STATUSES[0];
@@ -61,9 +103,13 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
   const problem = dateProblem(customer.delivery_date, cookies, settings, await bookedCookies());
   if (problem) throw new Error(problem);
   const subtotal = priced.reduce((n, i) => n + i.price * i.quantity, 0);
+  expireUnpaid();
   const quote = deliveryQuote({ town: customer.town, subtotal, settings });
   if (!quote.zone) throw new Error("Choose a town in Batangas for delivery");
   const delivery_fee = quote.fee;
+  const payIssue = paymentProblem(payment_method, subtotal + delivery_fee, settings);
+  if (payIssue) throw new Error(payIssue);
+  const hours = Number(settings.gcash_pay_hours ?? DEFAULT_PAY_HOURS);
   const order_number = 1001 + local.all().length;
   const order = local.insert({
     order_number,
@@ -80,6 +126,11 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
     delivery_fee,
     total: subtotal + delivery_fee,
     payment_method,
+    payment_status: "unpaid",
+    payment_ref: "",
+    pay_by:
+      payment_method === "gcash" ? new Date(Date.now() + hours * 3600 * 1000).toISOString() : null,
+    paid_at: null,
     status: "pending",
   });
   notifyLocal({
@@ -88,11 +139,47 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
     body: `${customer.name} · ${peso(order.total)}`,
     link: "/admin/orders",
   });
-  return { id: order.id, order_number, total: order.total };
+  return { id: order.id, order_number, total: order.total, pay_by: order.pay_by };
+}
+
+/**
+ * The customer sends their GCash reference number. The order id (a random
+ * UUID only the customer has) is what lets them update it.
+ */
+export async function submitGcashRef(orderId, ref) {
+  const clean = cleanGcashRef(ref);
+  if (!isGcashRef(clean)) throw new Error("Enter the 13-digit reference number from your GCash receipt.");
+  if (!isDemoMode) {
+    unwrap(await supabase.rpc("submit_gcash_ref", { p_order_id: orderId, p_ref: clean }));
+    return true;
+  }
+  expireUnpaid();
+  const order = local.all().find((o) => o.id === orderId);
+  if (!order) throw new Error("We couldn't find that order.");
+  if (order.status === "cancelled") throw new Error("This order was cancelled. Message us and we'll help.");
+  local.update(orderId, { payment_ref: clean, payment_status: "submitted" });
+  notifyLocal({
+    type: "order",
+    title: `GCash reference for #${order.order_number}`,
+    body: `${order.customer_name} sent ${clean}`,
+    link: "/admin/orders",
+  });
+  return true;
+}
+
+/** Admin: record that the money arrived (or was refunded). */
+export async function setPaymentStatus(id, payment_status) {
+  const patch = {
+    payment_status,
+    paid_at: payment_status === "paid" ? new Date().toISOString() : null,
+  };
+  if (isDemoMode) return local.update(id, { ...patch, updated_at: new Date().toISOString() });
+  return unwrap(await supabase.from("orders").update(patch).eq("id", id).select().single());
 }
 
 /** Cookies already booked per delivery day: { "YYYY-MM-DD": n }. Cancelled orders don't count. */
 export async function bookedCookies() {
+  if (isDemoMode) expireUnpaid();
   if (!isDemoMode) {
     const rows = unwrap(await supabase.rpc("booked_cookies"));
     return Object.fromEntries((rows || []).map((r) => [r.delivery_date, Number(r.cookies)]));
@@ -107,7 +194,9 @@ export async function bookedCookies() {
 }
 
 export async function listOrders({ status, since } = {}) {
+  if (!isDemoMode) await supabase.rpc("cancel_expired_gcash");
   if (isDemoMode) {
+    expireUnpaid();
     return local
       .all()
       .filter((o) => (!status || o.status === status) && (!since || o.created_at >= since))

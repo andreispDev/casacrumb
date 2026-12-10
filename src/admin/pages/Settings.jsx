@@ -61,6 +61,10 @@ export default function Settings() {
           ...form,
           messenger_username: messengerHandle(form.messenger_username),
           free_delivery_min: Number(form.free_delivery_min) || 0,
+          cod_max: Number(form.cod_max) || 0,
+          gcash_pay_hours: Number(form.gcash_pay_hours) || 12,
+          gcash_number: (form.gcash_number || "").trim(),
+          gcash_name: (form.gcash_name || "").trim(),
         }),
       );
       showToast({ body: "Settings saved — the store updates on next visit" });
@@ -92,6 +96,46 @@ export default function Settings() {
             maxLength={140}
             width="100%"
           />
+        </Section>
+
+        <Section
+          title="Payments"
+          description="Shown to customers after they choose GCash. Cash on delivery is turned off above the limit."
+        >
+          <section className="grid gap-4 sm:grid-cols-2">
+            <TextInput
+              label="GCash number"
+              placeholder="09XX XXX XXXX"
+              inputMode="tel"
+              value={form.gcash_number || ""}
+              onChange={set("gcash_number")}
+              width="100%"
+            />
+            <TextInput
+              label="GCash account name"
+              description="As GCash shows it, e.g. the first name and last initial."
+              value={form.gcash_name || ""}
+              onChange={set("gcash_name")}
+              width="100%"
+            />
+            <NumberInput
+              label="Cash on delivery limit"
+              units="₱"
+              min={0}
+              value={Number(form.cod_max ?? 2000)}
+              onChange={set("cod_max")}
+              width="100%"
+            />
+            <NumberInput
+              label="Hours to pay with GCash"
+              description="Unpaid GCash orders are cancelled after this."
+              min={1}
+              max={72}
+              value={Number(form.gcash_pay_hours ?? 12)}
+              onChange={set("gcash_pay_hours")}
+              width="100%"
+            />
+          </section>
         </Section>
 
         <Section

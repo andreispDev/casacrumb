@@ -15,14 +15,13 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
-import { bookedCookies, placeOrder, PAYMENT_METHODS } from "../../lib/api/orders";
+import { bookedCookies, paymentProblem, placeOrder, PAYMENT_METHODS } from "../../lib/api/orders";
 import { peso } from "../../lib/format";
 import { useStore } from "../StoreContext";
 
 const PAYMENT_HINTS = {
-  cod: "Pay the rider in cash when your cookies arrive.",
-  gcash: "We'll message you our GCash number to complete payment.",
-  bank_transfer: "We'll message you our bank details to complete payment.",
+  gcash: "Pay after you order and send us the reference number. Unpaid orders are cancelled after 12 hours.",
+  cod: "Pay the rider in cash. We'll call or message to confirm before we bake.",
 };
 
 const DAY_NOTE = {
@@ -48,7 +47,10 @@ export default function Checkout() {
     notes: "",
     delivery_date: "",
   });
-  const [payment, setPayment] = useState("cod");
+  const [paymentChoice, setPayment] = useState("gcash");
+  const codIssue = paymentProblem("cod", total, settings);
+  // If the bag grows past the cash-on-delivery limit, fall back to GCash.
+  const payment = paymentChoice === "cod" && codIssue ? "gcash" : paymentChoice;
   const [booked, setBooked] = useState({});
   const cookies = cart.reduce((n, i) => n + i.quantity, 0);
   const days = deliveryDays(settings, booked);
@@ -239,7 +241,8 @@ export default function Checkout() {
                         key={m.value}
                         value={m.value}
                         label={m.label}
-                        description={PAYMENT_HINTS[m.value]}
+                        description={m.value === "cod" && codIssue ? codIssue : PAYMENT_HINTS[m.value].replace("12", String(settings.gcash_pay_hours ?? 12))}
+                        isDisabled={m.value === "cod" && Boolean(codIssue)}
                       />
                     ))}
                   </RadioList>
