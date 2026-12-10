@@ -8,17 +8,13 @@ import { Carousel } from "@astryxdesign/core/Carousel";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import {
-  ArrowLeft,
-  ArrowRight,
   Cookie,
   HandHeart,
   Nut,
-  Quote,
   Timer,
   Truck,
   Wheat,
 } from "lucide-react";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
 import { listProducts } from "../../lib/api/products";
 import { listPosts } from "../../lib/api/blog";
@@ -30,24 +26,13 @@ import { MessengerIcon } from "../../components/BrandIcons";
 import { ProductCard } from "../components/ProductCard";
 import { BakeSeal } from "../components/BakeSeal";
 import { useStore } from "../StoreContext";
+import { DominoText } from "../../components/DominoText";
+import { ReviewsSection } from "../components/ReviewsSection";
 import { useReveal } from "../../lib/useReveal";
 import { peso } from "../../lib/format";
 import { lowestFee, townOptions } from "../../lib/zones";
 
-const REVIEWS = [
-  {
-    text: "Grabe! I'll gain weight with these cookies and I don't even care. The Walnut Royale is life-changing.",
-    author: "Mahdia P., Taguig",
-  },
-  {
-    text: "The perfect balance of chewy and crispy, with ingredients you can really taste.",
-    author: "Razia S., BGC",
-  },
-  {
-    text: "You'll always end up ordering more. This shop has never let me down, not once.",
-    author: "Rene T., Quezon City",
-  },
-];
+
 
 const STORY_PHOTO =
   "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=1200&q=80&fit=crop";
@@ -127,7 +112,9 @@ function Hero({ products }) {
               Artisan bakes from Lipa City
             </span>
             <h1 className="cc-hero-bold m-0 text-primary">
-              Cookies baked the day before they reach you
+              <DominoText>
+                Cookies baked the day before they reach you
+              </DominoText>
             </h1>
             <span className="block max-w-md">
               <Text type="large" color="secondary">
@@ -287,7 +274,7 @@ function Menu({ products }) {
         <span className="cc-reveal block">
           <VStack gap={3} align="center">
             <Heading level={2} type="display-1" justify="center">
-              This week's batch
+              <DominoText>This week's batch</DominoText>
             </Heading>
             <span className="block max-w-lg">
               <Text color="secondary" justify="center">
@@ -389,7 +376,7 @@ function Story() {
         <span className="cc-reveal block">
           <VStack gap={6}>
             <Heading level={2} type="display-1">
-              A small kitchen in Lipa City
+              <DominoText>A small kitchen in Lipa City</DominoText>
             </Heading>
             <Text color="secondary">
               Casa Crumb started with cookies for friends who kept asking for
@@ -438,7 +425,7 @@ function GiftBand({ products }) {
         <DashedLoop className="right-6 top-4 w-44 text-cream/30" />
         <VStack gap={5} align="start">
           <Heading level={2} type="display-1" color="inherit">
-            A box that says it for you
+            <DominoText>A box that says it for you</DominoText>
           </Heading>
           <span className="block max-w-md">
             <Text type="large" color="inherit">
@@ -473,83 +460,6 @@ function GiftBand({ products }) {
   );
 }
 
-function Reviews({ products }) {
-  const [i, setI] = useState(0);
-  const r = REVIEWS[i];
-  const plate =
-    (products || []).find((p) => /walnut/i.test(p.name)) || (products || [])[0];
-  const go = (d) => setI((n) => (n + d + REVIEWS.length) % REVIEWS.length);
-  return (
-    <section
-      id="reviews"
-      className="mx-auto w-full max-w-7xl scroll-mt-24 px-4"
-    >
-      <span className="grid items-center gap-12 md:grid-cols-2">
-        <span className="cc-reveal relative mx-auto block w-full max-w-sm">
-          <span
-            aria-hidden="true"
-            className="absolute -left-4 bottom-0 block aspect-square w-4/5 rounded-full bg-cream"
-          />
-          {plate && (
-            <span className="cc-plate relative ml-auto block aspect-square w-4/5 shadow-2xl ring-8 ring-surface">
-              <img
-                src={plate.image_url}
-                alt={`${plate.name} cookie`}
-                loading="lazy"
-              />
-            </span>
-          )}
-        </span>
-        <span className="cc-reveal cc-delay-1 block">
-          <VStack gap={6}>
-            <Heading level={2} type="display-1">
-              What people say
-            </Heading>
-            <figure
-              key={i}
-              className="cc-slide m-0 rounded-4xl bg-surface p-6 shadow-sm sm:p-8"
-            >
-              <VStack gap={4}>
-                <span className="text-caramel">
-                  <Icon icon={Quote} size="lg" color="inherit" />
-                </span>
-                <blockquote className="m-0">
-                  <span className="cc-serif block text-2xl leading-snug">
-                    {r.text}
-                  </span>
-                </blockquote>
-                <figcaption>
-                  <Text weight="semibold">{r.author}</Text>
-                </figcaption>
-              </VStack>
-            </figure>
-            <HStack gap={2} align="center">
-              <IconButton
-                label="Previous review"
-                variant="secondary"
-                icon={<Icon icon={ArrowLeft} size="sm" />}
-                onClick={() => go(-1)}
-              />
-              <IconButton
-                label="Next review"
-                variant="primary"
-                icon={<Icon icon={ArrowRight} size="sm" />}
-                onClick={() => go(1)}
-              />
-              <span
-                className="ml-2 text-sm tabular-nums text-secondary"
-                aria-live="polite"
-              >
-                {i + 1} of {REVIEWS.length}
-              </span>
-            </HStack>
-          </VStack>
-        </span>
-      </span>
-    </section>
-  );
-}
-
 function Journal({ posts }) {
   if (!posts.length) return null;
   return (
@@ -557,7 +467,7 @@ function Journal({ posts }) {
       <VStack gap={8}>
         <span className="cc-reveal block">
           <Heading level={2} type="display-1" justify="center">
-            From the journal
+            <DominoText>From the journal</DominoText>
           </Heading>
         </span>
         <ul className="m-0 grid list-none gap-6 p-0 md:grid-cols-3">
@@ -629,7 +539,7 @@ export default function Home() {
       <Menu products={products} />
       <Story />
       <GiftBand products={products} />
-      <Reviews products={products} />
+      <ReviewsSection />
       <Journal posts={posts} />
     </span>
   );

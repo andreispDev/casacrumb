@@ -4,10 +4,11 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
-import { Bell, Mail, PackageMinus, ShoppingCart } from "lucide-react";
+import { Bell, Mail,
+  MessageSquareQuote, PackageMinus, ShoppingCart } from "lucide-react";
 import { dateTime } from "../../lib/format";
 
-const ICONS = { order: ShoppingCart, low_stock: PackageMinus, subscriber: Mail, system: Bell };
+const ICONS = { order: ShoppingCart, low_stock: PackageMinus, subscriber: Mail, review: MessageSquareQuote, system: Bell };
 
 export function NotificationList({ items, onRead, onNavigate }) {
   const navigate = useNavigate();

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { countPendingReviews } from "../lib/api/reviews";
 import { Outlet, useLocation } from "react-router-dom";
 import { countOrders } from "../lib/api/orders";
 import { useNotifications } from "./useNotifications";
@@ -24,10 +25,14 @@ export default function AdminLayout() {
   const [counts, setCounts] = useState({});
 
   useEffect(() => {
-    const refresh = () =>
+    const refresh = () => {
       countOrders("pending")
         .then((pendingOrders) => setCounts((c) => ({ ...c, pendingOrders })))
         .catch(() => {});
+      countPendingReviews()
+        .then((pendingReviews) => setCounts((c) => ({ ...c, pendingReviews })))
+        .catch(() => {});
+    };
     refresh();
     const timer = setInterval(refresh, 30000);
     return () => clearInterval(timer);

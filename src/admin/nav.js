@@ -4,6 +4,7 @@ import {
   CookingPot,
   LayoutDashboard,
   Mail,
+  MessageSquareQuote,
   Newspaper,
   Package,
   Settings,
@@ -31,6 +32,7 @@ export const ADMIN_NAV = [
   {
     section: "Content",
     items: [
+      { label: "Reviews", href: "/admin/reviews", icon: MessageSquareQuote, badge: "pendingReviews" },
       { label: "Blog", href: "/admin/blog", icon: Newspaper },
       { label: "Subscribers", href: "/admin/subscribers", icon: Mail },
     ],

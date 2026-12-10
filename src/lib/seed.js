@@ -159,3 +159,34 @@ export const DEFAULT_DISCOUNTS = [
     is_active: true,
   },
 ];
+
+/** The three reviews already on the site; collected before star ratings. */
+export const DEFAULT_REVIEWS = [
+  {
+    id: "r-mahdia",
+    name: "Mahdia P.",
+    town: "Taguig",
+    rating: null,
+    body: "Grabe! I'll gain weight with these cookies and I don't even care. The Walnut Royale is life-changing.",
+    is_approved: true,
+    created_at: "2026-01-03T00:00:00Z",
+  },
+  {
+    id: "r-razia",
+    name: "Razia S.",
+    town: "BGC",
+    rating: null,
+    body: "The perfect balance of chewy and crispy, with ingredients you can really taste.",
+    is_approved: true,
+    created_at: "2026-01-02T00:00:00Z",
+  },
+  {
+    id: "r-rene",
+    name: "Rene T.",
+    town: "Quezon City",
+    rating: null,
+    body: "You'll always end up ordering more. This shop has never let me down, not once.",
+    is_approved: true,
+    created_at: "2026-01-01T00:00:00Z",
+  },
+];

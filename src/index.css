@@ -322,3 +322,142 @@ a[role="button"]:active {
     transform: scale(1.48);
   }
 }
+
+
+/* ── Domino words: each word tips up into place, one after another ──────── */
+.cc-domino .cc-w {
+  display: inline-block;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  transform: perspective(500px) rotateX(-92deg) translateY(0.12em);
+  transition:
+    transform 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.25),
+    opacity 0.35s ease;
+  transition-delay: calc(var(--w, 0) * 65ms + var(--d0, 0ms));
+}
+.cc-domino.is-in .cc-w {
+  opacity: 1;
+  transform: none;
+}
+.cc-domino-late { --d0: 250ms; }
+.cc-w-0 { --w: 0; }
+.cc-w-1 { --w: 1; }
+.cc-w-2 { --w: 2; }
+.cc-w-3 { --w: 3; }
+.cc-w-4 { --w: 4; }
+.cc-w-5 { --w: 5; }
+.cc-w-6 { --w: 6; }
+.cc-w-7 { --w: 7; }
+.cc-w-8 { --w: 8; }
+.cc-w-9 { --w: 9; }
+.cc-w-10 { --w: 10; }
+.cc-w-11 { --w: 11; }
+.cc-w-12 { --w: 12; }
+.cc-w-13 { --w: 13; }
+.cc-w-14 { --w: 14; }
+.cc-w-15 { --w: 15; }
+.cc-w-16 { --w: 16; }
+.cc-w-17 { --w: 17; }
+.cc-w-18 { --w: 18; }
+.cc-w-19 { --w: 19; }
+.cc-w-20 { --w: 20; }
+.cc-w-21 { --w: 21; }
+.cc-w-22 { --w: 22; }
+.cc-w-23 { --w: 23; }
+@media (prefers-reduced-motion: reduce) {
+  .cc-domino .cc-w {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ── Reviews: stars, soft blobs, the card deck ────────────────────────────── */
+@keyframes cc-star-pop {
+  40% {
+    scale: 1.45;
+    rotate: 14deg;
+  }
+}
+.cc-star-pop {
+  animation: cc-star-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* Blobs breathe slowly and lean toward the pointer (--px, --py from -1 to 1). */
+@keyframes cc-blob {
+  0% {
+    border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
+  }
+  50% {
+    border-radius: 61% 39% 41% 59% / 58% 61% 39% 42%;
+  }
+  100% {
+    border-radius: 38% 62% 52% 48% / 36% 52% 48% 64%;
+  }
+}
+.cc-blob {
+  position: absolute;
+  pointer-events: none;
+  animation: cc-blob 12s ease-in-out infinite alternate;
+  transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cc-blob-1 {
+  translate: calc(var(--px, 0) * 28px) calc(var(--py, 0) * 20px);
+}
+.cc-blob-2 {
+  translate: calc(var(--px, 0) * -40px) calc(var(--py, 0) * -26px);
+  animation-duration: 15s;
+  animation-delay: -4s;
+}
+.cc-blob-3 {
+  translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * -34px);
+  animation-duration: 10s;
+  animation-delay: -7s;
+}
+
+/* Review deck: the front card, two peeking behind it, the rest tucked away. */
+.cc-deck {
+  display: grid;
+}
+.cc-deck > * {
+  grid-area: 1 / 1;
+  transition:
+    translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.4s ease;
+}
+.cc-deck-0 {
+  z-index: 3;
+}
+.cc-deck-1 {
+  z-index: 2;
+  translate: 0 18px;
+  scale: 0.95;
+  opacity: 0.75;
+}
+.cc-deck-2 {
+  z-index: 1;
+  translate: 0 34px;
+  scale: 0.9;
+  opacity: 0.45;
+}
+.cc-deck-x {
+  z-index: 0;
+  translate: 0 34px;
+  scale: 0.9;
+  opacity: 0;
+}
+.cc-deck-0.is-dragging {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-star-pop,
+  .cc-blob {
+    animation: none;
+  }
+  .cc-blob,
+  .cc-deck > * {
+    transition: none;
+  }
+}
