@@ -45,7 +45,8 @@ function StoreCart() {
             variant="primary"
             size="lg"
             width="100%"
-            href="/checkout"
+            href={store.cookiesShort ? undefined : "/checkout"}
+            isDisabled={store.cookiesShort > 0}
             onClick={() => store.setCartOpen(false)}
           />
           <Button
@@ -53,7 +54,8 @@ function StoreCart() {
             variant="ghost"
             width="100%"
             icon={<Icon icon={MessengerIcon} size="sm" />}
-            href={messengerLink(store.settings.messenger_username, message)}
+            href={store.cookiesShort ? undefined : messengerLink(store.settings.messenger_username, message)}
+            isDisabled={store.cookiesShort > 0}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track("messenger_click", { value: store.total })}

@@ -1,7 +1,7 @@
 -- Casa Crumb · business rules enforced on the server. place_order() is the
 -- only way visitors create orders, so every rule the storefront shows is
--- checked again here: prices, delivery zones and the baking schedule
--- (later sections add the minimum order, payments and discount codes).
+-- checked again here: prices, delivery zones, the baking schedule and the
+-- minimum order (later sections add payments and discount codes).
 
 -- Read one setting value (jsonb), or null.
 create or replace function public.setting(k text)
@@ -23,6 +23,7 @@ alter table public.orders add column if not exists delivery_zone text not null d
 -- Bake to order: capacity per delivery day replaces per-product stock.
 insert into public.settings (key, value) values
   ('lead_days', '2'),
+  ('min_order_cookies', '6'),
   ('daily_capacity', '150'),
   ('booking_window_days', '14'),
   ('capacity_overrides', '{}'::jsonb),
@@ -120,6 +121,11 @@ begin
     );
     v_subtotal := v_subtotal + prod.price * qty;
   end loop;
+
+  if v_count < coalesce((public.setting('min_order_cookies') #>> '{}')::int, 6) then
+    raise exception 'Orders start at % cookies',
+      coalesce((public.setting('min_order_cookies') #>> '{}')::int, 6);
+  end if;
 
   -- Baking schedule: lead time, blocked days and daily capacity.
   if v_date is null then

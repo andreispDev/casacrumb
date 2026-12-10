@@ -56,6 +56,8 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
     });
   }
   const cookies = priced.reduce((n, i) => n + i.quantity, 0);
+  const minCookies = Number(settings.min_order_cookies ?? 6);
+  if (cookies < minCookies) throw new Error(`Orders start at ${minCookies} cookies`);
   const problem = dateProblem(customer.delivery_date, cookies, settings, await bookedCookies());
   if (problem) throw new Error(problem);
   const subtotal = priced.reduce((n, i) => n + i.price * i.quantity, 0);

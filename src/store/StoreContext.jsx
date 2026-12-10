@@ -50,6 +50,8 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => {
     const count = cart.reduce((n, i) => n + i.quantity, 0);
+    const minCookies = Number(settings.min_order_cookies ?? 6);
+    const cookiesShort = Math.max(0, minCookies - count);
     const subtotal = cart.reduce((n, i) => n + i.price * i.quantity, 0);
     // Delivery depends on the town; until one is chosen the fee is unknown (null).
     const delivery = cart.length ? deliveryQuote({ town, subtotal, settings }) : { fee: 0 };
@@ -59,6 +61,8 @@ export function StoreProvider({ children }) {
       settings,
       cart,
       count,
+      minCookies,
+      cookiesShort,
       subtotal,
       town,
       setTown,

@@ -91,6 +91,7 @@ export const DEFAULT_SETTINGS = {
   currency: "₱",
   free_delivery_min: 1200,
   lead_days: 2,
+  min_order_cookies: 6,
   daily_capacity: 150,
   booking_window_days: 14,
   capacity_overrides: {},

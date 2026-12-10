@@ -5,6 +5,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Divider } from "@astryxdesign/core/Divider";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
@@ -24,6 +25,9 @@ export function CartDrawer({ footerActions }) {
     total,
     settings,
     town,
+    count,
+    minCookies,
+    cookiesShort,
   } = useStore();
 
   const remainingForFree = Number(settings.free_delivery_min) - subtotal;
@@ -104,7 +108,23 @@ export function CartDrawer({ footerActions }) {
 
             <VStack gap={2}>
               <Divider />
-              {remainingForFree > 0 && (
+              {cookiesShort > 0 && (
+                <VStack gap={1}>
+                  <Text weight="medium">
+                    Add {cookiesShort} more {cookiesShort === 1 ? "cookie" : "cookies"} to check out
+                  </Text>
+                  <ProgressBar
+                    label={`${count} of ${minCookies} cookies`}
+                    value={count}
+                    max={minCookies}
+                    isLabelHidden
+                  />
+                  <Text type="supporting" color="secondary">
+                    Our smallest box holds {minCookies}. Mix any flavours you like.
+                  </Text>
+                </VStack>
+              )}
+              {remainingForFree > 0 && cookiesShort === 0 && (
                 <Text type="supporting" color="accent">
                   {delivery.zone?.free_rule === "discount"
                     ? `Add ${peso(remainingForFree)} more for ${peso(delivery.zone.discount)} off delivery.`

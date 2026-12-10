@@ -91,6 +91,19 @@ export default function Checkout() {
     );
   }
 
+  if (store.cookiesShort > 0) {
+    return (
+      <section className="mx-auto max-w-xl px-4 py-24">
+        <EmptyState
+          headingLevel={1}
+          title={`Add ${store.cookiesShort} more ${store.cookiesShort === 1 ? "cookie" : "cookies"} to check out`}
+          description={`Orders start at ${store.minCookies} cookies, any mix of flavours.`}
+          actions={<Button label="Shop cookies" variant="primary" href="/shop" />}
+        />
+      </section>
+    );
+  }
+
   const submit = async (e) => {
     e.preventDefault();
     const next = {};
