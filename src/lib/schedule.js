@@ -39,3 +39,58 @@ export const weekdayName = (iso) =>
 
 export const longDate = (iso) =>
   fromIso(iso).toLocaleDateString("en-PH", { weekday: "long", day: "numeric", month: "long" });
+
+// ── Capacity ────────────────────────────────────────────────────────────────
+// settings.daily_capacity      cookies we can bake for one delivery day
+// settings.capacity_overrides  { "YYYY-MM-DD": n } for busier or quieter days
+// settings.blocked_dates       ["YYYY-MM-DD", …] days we don't deliver
+// settings.booking_window_days how far ahead customers can book
+
+export const DEFAULT_CAPACITY = 150;
+export const ALMOST_FULL_AT = 0.8;
+
+export function capacityFor(iso, settings = {}) {
+  const override = settings.capacity_overrides?.[iso];
+  if (override != null && override !== "") return Number(override);
+  return Number(settings.daily_capacity ?? DEFAULT_CAPACITY);
+}
+
+export const isBlocked = (iso, settings = {}) => (settings.blocked_dates || []).includes(iso);
+
+/**
+ * The bookable delivery days with how full each one is.
+ * `booked` is { "YYYY-MM-DD": cookies already ordered }.
+ * Each day: { date, capacity, booked, left, state } where state is
+ * "open" | "almost_full" | "full" | "closed".
+ */
+export function deliveryDays(settings = {}, booked = {}, now = new Date()) {
+  const first = earliestDelivery(settings, now);
+  const count = Number(settings.booking_window_days ?? 14);
+  return Array.from({ length: count }, (_, i) => {
+    const date = addDays(first, i);
+    const capacity = capacityFor(date, settings);
+    const taken = Number(booked[date] || 0);
+    const left = Math.max(0, capacity - taken);
+    let state = "open";
+    if (isBlocked(date, settings) || capacity <= 0) state = "closed";
+    else if (left <= 0) state = "full";
+    else if (taken >= capacity * ALMOST_FULL_AT) state = "almost_full";
+    return { date, capacity, booked: taken, left, state };
+  });
+}
+
+/** Why a day can't take `qty` more cookies, or null when it can. */
+export function dateProblem(iso, qty, settings = {}, booked = {}, now = new Date()) {
+  if (!iso) return "Choose a delivery day.";
+  if (iso < earliestDelivery(settings, now)) {
+    return `We need ${settings.lead_days ?? DEFAULT_LEAD_DAYS} days to bake. Choose ${longDate(earliestDelivery(settings, now))} or later.`;
+  }
+  if (isBlocked(iso, settings)) return "We're not baking for that day. Please choose another.";
+  const left = capacityFor(iso, settings) - Number(booked[iso] || 0);
+  if (left < qty) {
+    return left > 0
+      ? `Only ${left} more cookies fit on ${longDate(iso)}. Choose another day or fewer cookies.`
+      : `${longDate(iso)} is fully booked. Please choose another day.`;
+  }
+  return null;
+}

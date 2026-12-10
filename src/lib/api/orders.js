@@ -1,5 +1,6 @@
 import { supabase, isDemoMode, unwrap, localTable } from "../db";
-import { getProduct, decrementStock } from "./products";
+import { getProduct } from "./products";
+import { dateProblem } from "../schedule";
 import { getSettings } from "./settings";
 import { notifyLocal } from "./notifications";
 import { peso } from "../format";
@@ -46,7 +47,6 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
   for (const line of lines) {
     const p = await getProduct(line.product_id);
     if (!p || !p.is_active) throw new Error("A cookie in your bag is no longer available");
-    if (p.stock < line.quantity) throw new Error(`${p.name} has only ${p.stock} left today`);
     priced.push({
       product_id: p.id,
       name: p.name,
@@ -55,7 +55,9 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
       image_url: p.image_url,
     });
   }
-  await decrementStock(priced);
+  const cookies = priced.reduce((n, i) => n + i.quantity, 0);
+  const problem = dateProblem(customer.delivery_date, cookies, settings, await bookedCookies());
+  if (problem) throw new Error(problem);
   const subtotal = priced.reduce((n, i) => n + i.price * i.quantity, 0);
   const quote = deliveryQuote({ town: customer.town, subtotal, settings });
   if (!quote.zone) throw new Error("Choose a town in Batangas for delivery");
@@ -85,6 +87,21 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
     link: "/admin/orders",
   });
   return { id: order.id, order_number, total: order.total };
+}
+
+/** Cookies already booked per delivery day: { "YYYY-MM-DD": n }. Cancelled orders don't count. */
+export async function bookedCookies() {
+  if (!isDemoMode) {
+    const rows = unwrap(await supabase.rpc("booked_cookies"));
+    return Object.fromEntries((rows || []).map((r) => [r.delivery_date, Number(r.cookies)]));
+  }
+  const out = {};
+  for (const o of local.all()) {
+    if (o.status === "cancelled" || !o.delivery_date) continue;
+    const n = (o.items || []).reduce((s, i) => s + Number(i.quantity), 0);
+    out[o.delivery_date] = (out[o.delivery_date] || 0) + n;
+  }
+  return out;
 }
 
 export async function listOrders({ status, since } = {}) {

@@ -1,7 +1,7 @@
 -- Casa Crumb · business rules enforced on the server. place_order() is the
 -- only way visitors create orders, so every rule the storefront shows is
--- checked again here: prices, delivery zones, and (in later sections)
--- the baking schedule, minimum order, payments and discount codes.
+-- checked again here: prices, delivery zones and the baking schedule
+-- (later sections add the minimum order, payments and discount codes).
 
 -- Read one setting value (jsonb), or null.
 create or replace function public.setting(k text)
@@ -18,6 +18,45 @@ on conflict (key) do nothing;
 
 alter table public.orders add column if not exists town text not null default '';
 alter table public.orders add column if not exists delivery_zone text not null default '';
+
+-- ── Baking schedule ────────────────────────────────────────────────────────
+-- Bake to order: capacity per delivery day replaces per-product stock.
+insert into public.settings (key, value) values
+  ('lead_days', '2'),
+  ('daily_capacity', '150'),
+  ('booking_window_days', '14'),
+  ('capacity_overrides', '{}'::jsonb),
+  ('blocked_dates', '[]'::jsonb)
+on conflict (key) do nothing;
+
+-- Cookies booked per upcoming delivery day. Visitors may read the totals,
+-- never the orders themselves.
+create or replace function public.booked_cookies()
+returns table (delivery_date date, cookies bigint)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select o.delivery_date, sum((i ->> 'quantity')::int)::bigint
+  from public.orders o, jsonb_array_elements(o.items) i
+  where o.status <> 'cancelled' and o.delivery_date >= current_date
+  group by o.delivery_date
+$$;
+grant execute on function public.booked_cookies() to anon, authenticated;
+
+create or replace function public.capacity_for(d date)
+returns integer
+language sql
+stable
+set search_path = public
+as $$
+  select coalesce(
+    nullif(public.setting('capacity_overrides') ->> d::text, '')::int,
+    (public.setting('daily_capacity') #>> '{}')::int,
+    150
+  )
+$$;
 
 -- ── place_order ────────────────────────────────────────────────────────────
 create or replace function public.place_order(
@@ -41,6 +80,10 @@ declare
   v_min numeric := coalesce((public.setting('free_delivery_min') #>> '{}')::numeric, 0);
   v_id uuid;
   v_no bigint;
+  v_date date := nullif(customer ->> 'delivery_date', '')::date;
+  v_count integer := 0;
+  v_booked integer;
+  v_today date := (now() at time zone 'Asia/Manila')::date;
 begin
   if coalesce(trim(customer ->> 'name'), '') = ''
      or coalesce(trim(customer ->> 'phone'), '') = ''
@@ -66,21 +109,37 @@ begin
   for line in select * from jsonb_array_elements(items) loop
     qty := greatest(1, least(99, coalesce((line ->> 'quantity')::integer, 1)));
     select * into prod from public.products p
-      where p.id = (line ->> 'product_id')::uuid and p.is_active
-      for update;
+      where p.id = (line ->> 'product_id')::uuid and p.is_active;
     if not found then
       raise exception 'A cookie in your bag is no longer available';
     end if;
-    if prod.stock < qty then
-      raise exception '% has only % left today', prod.name, prod.stock;
-    end if;
-    update public.products set stock = stock - qty where id = prod.id;
+    v_count := v_count + qty;
     v_items := v_items || jsonb_build_object(
       'product_id', prod.id, 'name', prod.name, 'price', prod.price,
       'quantity', qty, 'image_url', prod.image_url
     );
     v_subtotal := v_subtotal + prod.price * qty;
   end loop;
+
+  -- Baking schedule: lead time, blocked days and daily capacity.
+  if v_date is null then
+    raise exception 'Choose a delivery day';
+  end if;
+  if v_date < v_today + coalesce((public.setting('lead_days') #>> '{}')::int, 2) then
+    raise exception 'We need % days to bake. Please choose a later day.',
+      coalesce((public.setting('lead_days') #>> '{}')::int, 2);
+  end if;
+  if coalesce(public.setting('blocked_dates'), '[]'::jsonb) ? v_date::text then
+    raise exception 'We are not baking for that day. Please choose another.';
+  end if;
+  -- One order at a time per day, so two customers can't both take the last slots.
+  perform pg_advisory_xact_lock(hashtext('casacrumb-day-' || v_date::text));
+  select coalesce(sum((i ->> 'quantity')::int), 0) into v_booked
+    from public.orders o, jsonb_array_elements(o.items) i
+    where o.status <> 'cancelled' and o.delivery_date = v_date;
+  if v_booked + v_count > public.capacity_for(v_date) then
+    raise exception 'That day is fully booked. Please choose another day.';
+  end if;
 
   v_fee := (v_zone ->> 'fee')::numeric;
   if v_min > 0 and v_subtotal >= v_min then
@@ -98,7 +157,7 @@ begin
     trim(customer ->> 'name'), trim(customer ->> 'phone'), coalesce(trim(customer ->> 'email'), ''),
     trim(customer ->> 'address'), customer ->> 'town', v_zone ->> 'name',
     coalesce(customer ->> 'notes', ''),
-    nullif(customer ->> 'delivery_date', '')::date,
+    v_date,
     v_items, v_subtotal, v_fee, v_subtotal + v_fee, payment_method
   )
   returning id, order_number into v_id, v_no;

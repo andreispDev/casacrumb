@@ -11,6 +11,7 @@ import { MessengerIcon } from "../../components/BrandIcons";
 import { messengerLink, orderMessage } from "../../lib/facebook";
 import { PAYMENT_METHODS } from "../../lib/api/orders";
 import { peso } from "../../lib/format";
+import { longDate } from "../../lib/schedule";
 import { useStore } from "../StoreContext";
 import { track } from "../../lib/api/analytics";
 
@@ -89,7 +90,7 @@ export default function OrderConfirmation() {
               <Divider />
               <Text color="secondary">
                 Delivering to {receipt.customer.name}, {receipt.customer.address}, {receipt.customer.town}
-                {receipt.customer.delivery_date ? ` on ${receipt.customer.delivery_date}` : ""}. Payment:{" "}
+                {receipt.customer.delivery_date ? ` on ${longDate(receipt.customer.delivery_date)}` : ""}. Payment:{" "}
                 {PAYMENT_METHODS.find((m) => m.value === receipt.payment_method)?.label}.
               </Text>
             </VStack>

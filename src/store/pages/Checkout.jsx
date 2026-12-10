@@ -6,16 +6,16 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
-import { DateInput } from "@astryxdesign/core/DateInput";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Selector } from "@astryxdesign/core/Selector";
 import { townOptions } from "../../lib/zones";
+import { bakeDayFor, dateProblem, deliveryDays, longDate, weekdayName } from "../../lib/schedule";
 import { Button } from "@astryxdesign/core/Button";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
-import { placeOrder, PAYMENT_METHODS } from "../../lib/api/orders";
+import { bookedCookies, placeOrder, PAYMENT_METHODS } from "../../lib/api/orders";
 import { peso } from "../../lib/format";
 import { useStore } from "../StoreContext";
 
@@ -25,11 +25,12 @@ const PAYMENT_HINTS = {
   bank_transfer: "We'll message you our bank details to complete payment.",
 };
 
-function tomorrow() {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
+const DAY_NOTE = {
+  open: (d) => `Baked ${weekdayName(bakeDayFor(d.date))}`,
+  almost_full: (d) => `Almost full, ${d.left} cookies left`,
+  full: () => "Fully booked",
+  closed: () => "Not baking this day",
+};
 
 export default function Checkout() {
   const store = useStore();
@@ -45,9 +46,25 @@ export default function Checkout() {
     email: "",
     address: "",
     notes: "",
-    delivery_date: tomorrow(),
+    delivery_date: "",
   });
   const [payment, setPayment] = useState("cod");
+  const [booked, setBooked] = useState({});
+  const cookies = cart.reduce((n, i) => n + i.quantity, 0);
+  const days = deliveryDays(settings, booked);
+  const dayOptions = days.map((d) => ({
+    value: d.date,
+    label: longDate(d.date),
+    description: DAY_NOTE[d.state](d),
+    disabled: d.state === "full" || d.state === "closed" || d.left < cookies,
+  }));
+  const deliveryDate = dayOptions.some((o) => o.value === form.delivery_date && !o.disabled)
+    ? form.delivery_date
+    : dayOptions.find((o) => !o.disabled)?.value || "";
+
+  useEffect(() => {
+    bookedCookies().then(setBooked).catch(() => {});
+  }, []);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [isPlacing, setPlacing] = useState(false);
@@ -80,6 +97,8 @@ export default function Checkout() {
     if (!form.name.trim()) next.name = "Enter your name.";
     if (!/^[+\d][\d\s-]{6,}$/.test(form.phone.trim())) next.phone = "Enter a valid mobile number.";
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Enter a valid email.";
+    const dayIssue = dateProblem(deliveryDate, cookies, settings, booked);
+    if (dayIssue) next.delivery_date = dayIssue;
     if (!delivery.zone) next.town = "Choose your town. We deliver anywhere in Batangas.";
     if (form.address.trim().length < 8) next.address = "Enter your house number, street and barangay.";
     setErrors(next);
@@ -88,7 +107,7 @@ export default function Checkout() {
     setPlacing(true);
     setSubmitError("");
     try {
-      const customer = { ...form, town };
+      const customer = { ...form, town, delivery_date: deliveryDate };
       const order = await placeOrder({ customer, items: cart, payment_method: payment });
       track("purchase", { value: order.total });
       const receipt = {
@@ -177,11 +196,15 @@ export default function Checkout() {
                     width="100%"
                     status={err("address")}
                   />
-                  <DateInput
-                    label="Preferred delivery date"
-                    value={form.delivery_date}
+                  <Selector
+                    label="Delivery day"
+                    description={`We bake the day before. Order at least ${settings.lead_days ?? 2} days ahead.`}
+                    placeholder="Choose a day"
+                    options={dayOptions}
+                    value={deliveryDate || null}
                     onChange={(v) => set("delivery_date")(v || "")}
-                    min={tomorrow()}
+                    width="100%"
+                    status={err("delivery_date")}
                   />
                   <TextArea
                     label="Notes for the baker"
