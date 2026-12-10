@@ -125,7 +125,7 @@ export default function Settings() {
           />
           <TextInput
             label="Messenger username"
-            description="Your page username or m.me link, e.g. casacrumb or https://m.me/casacrumb."
+            description="Your page username or m.me link, e.g. Casacrumb2k26 or https://m.me/Casacrumb2k26."
             startIcon={<Icon icon={MessengerIcon} size="sm" />}
             value={form.messenger_username}
             onChange={set("messenger_username")}
