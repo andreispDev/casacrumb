@@ -145,3 +145,17 @@ export const SEED_POSTS = [
     created_at: daysAgo(10),
   },
 ];
+
+export const DEFAULT_DISCOUNTS = [
+  {
+    id: "d-casa10",
+    code: "CASA10",
+    kind: "percent",
+    value: 10,
+    min_subtotal: 0,
+    expires_on: null,
+    max_uses: null,
+    uses: 0,
+    is_active: true,
+  },
+];

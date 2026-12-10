@@ -28,6 +28,8 @@ export function CartDrawer({ footerActions }) {
     count,
     minCookies,
     cookiesShort,
+    discount,
+    discountOff,
   } = useStore();
 
   const remainingForFree = Number(settings.free_delivery_min) - subtotal;
@@ -135,6 +137,12 @@ export function CartDrawer({ footerActions }) {
                 <Text color="secondary">Subtotal</Text>
                 <Text hasTabularNumbers>{peso(subtotal)}</Text>
               </HStack>
+              {discountOff > 0 && (
+                <HStack justify="between">
+                  <Text color="secondary">Discount ({discount.code})</Text>
+                  <Text hasTabularNumbers>−{peso(discountOff)}</Text>
+                </HStack>
+              )}
               <HStack justify="between">
                 <Text color="secondary">{delivery.zone ? `Delivery to ${town}` : "Delivery"}</Text>
                 <Text hasTabularNumbers>

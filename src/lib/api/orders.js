@@ -1,6 +1,7 @@
 import { supabase, isDemoMode, unwrap, localTable } from "../db";
 import { getProduct } from "./products";
 import { canCancel, dateProblem } from "../schedule";
+import { countUseLocal, priceLocal } from "./discounts";
 import { getSettings } from "./settings";
 import { notifyLocal } from "./notifications";
 import { peso } from "../format";
@@ -73,12 +74,12 @@ export const statusInfo = (value) =>
  * and reserves stock; demo mode mirrors that logic locally.
  * Returns { id, order_number, total }.
  */
-export async function placeOrder({ customer, items, payment_method = "cod" }) {
+export async function placeOrder({ customer, items, payment_method = "cod", discount_code = "" }) {
   const lines = items.map((i) => ({ product_id: i.product_id, quantity: i.quantity }));
 
   if (!isDemoMode) {
     const rows = unwrap(
-      await supabase.rpc("place_order", { customer, items: lines, payment_method }),
+      await supabase.rpc("place_order", { customer, items: lines, payment_method, discount_code }),
     );
     const row = Array.isArray(rows) ? rows[0] : rows;
     return { id: row.order_id, order_number: row.order_no, total: Number(row.order_total) };
@@ -107,7 +108,9 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
   const quote = deliveryQuote({ town: customer.town, subtotal, settings });
   if (!quote.zone) throw new Error("Choose a town in Batangas for delivery");
   const delivery_fee = quote.fee;
-  const payIssue = paymentProblem(payment_method, subtotal + delivery_fee, settings);
+  const discount = priceLocal(discount_code, subtotal);
+  const total = subtotal - discount.amount + delivery_fee;
+  const payIssue = paymentProblem(payment_method, total, settings);
   if (payIssue) throw new Error(payIssue);
   const hours = Number(settings.gcash_pay_hours ?? DEFAULT_PAY_HOURS);
   const order_number = 1001 + local.all().length;
@@ -124,7 +127,9 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
     items: priced,
     subtotal,
     delivery_fee,
-    total: subtotal + delivery_fee,
+    discount_code: discount.code,
+    discount_amount: discount.amount,
+    total,
     payment_method,
     payment_status: "unpaid",
     payment_ref: "",
@@ -133,6 +138,7 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
     paid_at: null,
     status: "pending",
   });
+  countUseLocal(discount.id);
   notifyLocal({
     type: "order",
     title: `New order #${order_number}`,
@@ -178,6 +184,8 @@ const PUBLIC_FIELDS = [
   "items",
   "subtotal",
   "delivery_fee",
+  "discount_code",
+  "discount_amount",
   "total",
   "payment_method",
   "payment_status",

@@ -10,24 +10,38 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { MessengerIcon } from "../../components/BrandIcons";
-import { cancelOrder, getOrderPublic, paymentInfo, statusInfo } from "../../lib/api/orders";
+import {
+  cancelOrder,
+  getOrderPublic,
+  paymentInfo,
+  statusInfo,
+} from "../../lib/api/orders";
 import { messengerLink } from "../../lib/facebook";
 import { peso } from "../../lib/format";
-import { canCancel, cancelDeadline, deadlineText, longDate } from "../../lib/schedule";
+import {
+  canCancel,
+  cancelDeadline,
+  deadlineText,
+  longDate,
+} from "../../lib/schedule";
 import { GcashPayment } from "../components/GcashPayment";
 import { useStore } from "../StoreContext";
 
 /** What the customer should know about where their order stands. */
 function statusLine(order) {
   if (order.status === "cancelled") {
-    if (order.payment_status === "paid") return "Cancelled. We'll send your full refund by GCash.";
+    if (order.payment_status === "paid")
+      return "Cancelled. We'll send your full refund by GCash.";
     if (order.payment_status === "refunded") return "Cancelled and refunded.";
-    return order.cancel_reason ? `Cancelled: ${order.cancel_reason.toLowerCase()}.` : "Cancelled.";
+    return order.cancel_reason
+      ? `Cancelled: ${order.cancel_reason.toLowerCase()}.`
+      : "Cancelled.";
   }
   if (order.payment_method === "gcash" && order.payment_status === "unpaid") {
     return "Waiting for your GCash payment.";
   }
-  if (order.payment_status === "submitted") return "We're checking your GCash payment.";
+  if (order.payment_status === "submitted")
+    return "We're checking your GCash payment.";
   return {
     pending: "Received. We'll confirm it soon.",
     confirmed: "Confirmed. It's on the baking list.",
@@ -71,7 +85,13 @@ export default function OrderStatus() {
           headingLevel={1}
           title="We couldn't find that order"
           description="Check the link in your Messenger order, or message us and we'll look it up."
-          actions={<Button label="Message us" variant="primary" href={messengerLink(settings.messenger_username)} />}
+          actions={
+            <Button
+              label="Message us"
+              variant="primary"
+              href={messengerLink(settings.messenger_username)}
+            />
+          }
         />
       </section>
     );
@@ -99,7 +119,9 @@ export default function OrderStatus() {
     <section className="mx-auto w-full max-w-2xl px-4 pt-12">
       <VStack gap={6}>
         <VStack gap={2} align="center">
-          <span className="cc-label text-caramel-deep">{statusInfo(order.status).label}</span>
+          <span className="cc-label text-caramel-deep">
+            {statusInfo(order.status).label}
+          </span>
           <Heading level={1} type="display-2" justify="center">
             Order #{order.order_number}
           </Heading>
@@ -113,7 +135,9 @@ export default function OrderStatus() {
         <VStack gap={2}>
           <span className="cc-label">Delivery</span>
           <Text>
-            {order.delivery_date ? longDate(order.delivery_date) : "Date to be arranged"}
+            {order.delivery_date
+              ? longDate(order.delivery_date)
+              : "Date to be arranged"}
             {order.town ? ` to ${order.town}` : ""}
           </Text>
           <Text color="secondary">{order.address}</Text>
@@ -129,9 +153,17 @@ export default function OrderStatus() {
               <Text hasTabularNumbers>{peso(i.price * i.quantity)}</Text>
             </HStack>
           ))}
+          {Number(order.discount_amount) > 0 && (
+            <HStack justify="between">
+              <Text color="secondary">Discount ({order.discount_code})</Text>
+              <Text hasTabularNumbers>−{peso(order.discount_amount)}</Text>
+            </HStack>
+          )}
           <HStack justify="between">
             <Text color="secondary">Delivery</Text>
-            <Text hasTabularNumbers>{Number(order.delivery_fee) ? peso(order.delivery_fee) : "Free"}</Text>
+            <Text hasTabularNumbers>
+              {Number(order.delivery_fee) ? peso(order.delivery_fee) : "Free"}
+            </Text>
           </HStack>
           <HStack justify="between">
             <Text weight="semibold">Total</Text>
@@ -162,10 +194,15 @@ export default function OrderStatus() {
             {isCancellable ? (
               <>
                 <Text>
-                  Free cancellation until <strong>{deadlineText(deadline)}</strong>
+                  Free cancellation until{" "}
+                  <strong>{deadlineText(deadline)}</strong>
                   {paid ? ", with a full refund by GCash." : "."}
                 </Text>
-                <Button label="Cancel order" variant="secondary" onClick={() => setConfirming(true)} />
+                <Button
+                  label="Cancel order"
+                  variant="secondary"
+                  onClick={() => setConfirming(true)}
+                />
               </>
             ) : (
               <Text color="secondary">

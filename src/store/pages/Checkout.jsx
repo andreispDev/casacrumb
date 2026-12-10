@@ -18,6 +18,7 @@ import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { bookedCookies, paymentProblem, placeOrder, PAYMENT_METHODS } from "../../lib/api/orders";
 import { peso } from "../../lib/format";
 import { useStore } from "../StoreContext";
+import { DiscountField } from "../components/DiscountField";
 
 const PAYMENT_HINTS = {
   gcash: "Pay after you order and send us the reference number. Unpaid orders are cancelled after 12 hours.",
@@ -123,7 +124,8 @@ export default function Checkout() {
     setSubmitError("");
     try {
       const customer = { ...form, town, delivery_date: deliveryDate };
-      const order = await placeOrder({ customer, items: cart, payment_method: payment });
+      const discount_code = store.discountOff > 0 ? store.discount.code : "";
+      const order = await placeOrder({ customer, items: cart, payment_method: payment, discount_code });
       track("purchase", { value: order.total });
       const receipt = {
         ...order,
@@ -132,6 +134,8 @@ export default function Checkout() {
         cart,
         subtotal,
         deliveryFee,
+        discountCode: discount_code,
+        discountOff: store.discountOff,
       };
       sessionStorage.setItem("casacrumb:last-order", JSON.stringify(receipt));
       clearCart();
@@ -265,11 +269,18 @@ export default function Checkout() {
                     <Text hasTabularNumbers>{peso(item.price * item.quantity)}</Text>
                   </HStack>
                 ))}
+                <DiscountField />
                 <Divider />
                 <HStack justify="between">
                   <Text color="secondary">Subtotal</Text>
                   <Text hasTabularNumbers>{peso(subtotal)}</Text>
                 </HStack>
+                {store.discountOff > 0 && (
+                  <HStack justify="between">
+                    <Text color="secondary">Discount ({store.discount.code})</Text>
+                    <Text hasTabularNumbers>−{peso(store.discountOff)}</Text>
+                  </HStack>
+                )}
                 <HStack justify="between">
                   <Text color="secondary">{delivery.zone ? `Delivery to ${town}` : "Delivery"}</Text>
                   <Text hasTabularNumbers>

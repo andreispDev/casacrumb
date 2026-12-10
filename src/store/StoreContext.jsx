@@ -3,10 +3,12 @@ import { getSettings } from "../lib/api/settings";
 import { DEFAULT_SETTINGS } from "../lib/seed";
 import { track } from "../lib/api/analytics";
 import { deliveryQuote } from "../lib/zones";
+import { checkDiscount, discountAmount, discountProblem } from "../lib/api/discounts";
 
 const StoreContext = createContext(null);
 const CART_KEY = "casacrumb:cart";
 const TOWN_KEY = "casacrumb:town";
+const CODE_KEY = "casacrumb:discount";
 
 function loadCart() {
   try {
@@ -27,6 +29,22 @@ export function StoreProvider({ children }) {
       return "";
     }
   });
+  const [discount, setDiscountState] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(CODE_KEY) || "null");
+    } catch {
+      return null;
+    }
+  });
+  const setDiscount = (d) => {
+    setDiscountState(d);
+    try {
+      if (d) localStorage.setItem(CODE_KEY, JSON.stringify(d));
+      else localStorage.removeItem(CODE_KEY);
+    } catch {
+      /* ignore */
+    }
+  };
   const setTown = (t) => {
     setTownState(t || "");
     try {
@@ -56,6 +74,9 @@ export function StoreProvider({ children }) {
     // Delivery depends on the town; until one is chosen the fee is unknown (null).
     const delivery = cart.length ? deliveryQuote({ town, subtotal, settings }) : { fee: 0 };
     const deliveryFee = delivery.fee ?? 0;
+    // A code stays applied but only counts while the bag meets its minimum.
+    const discountIssue = discount ? discountProblem(discount, subtotal) : null;
+    const discountOff = discount && !discountIssue ? discountAmount(discount, subtotal) : 0;
 
     return {
       settings,
@@ -68,7 +89,17 @@ export function StoreProvider({ children }) {
       setTown,
       delivery,
       deliveryFee,
-      total: subtotal + deliveryFee,
+      discount,
+      discountIssue,
+      discountOff,
+      async applyDiscount(code) {
+        const d = await checkDiscount(code, subtotal);
+        setDiscount(d);
+        track("discount_applied", { code: d.code });
+        return d;
+      },
+      removeDiscount: () => setDiscount(null),
+      total: subtotal - discountOff + deliveryFee,
       isCartOpen,
       setCartOpen,
       addToCart(product, quantity = 1) {
@@ -104,9 +135,10 @@ export function StoreProvider({ children }) {
       },
       clearCart() {
         setCart([]);
+        setDiscount(null);
       },
     };
-  }, [cart, settings, isCartOpen, town]);
+  }, [cart, settings, isCartOpen, town, discount]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

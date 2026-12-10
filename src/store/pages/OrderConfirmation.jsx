@@ -38,6 +38,8 @@ export default function OrderConfirmation() {
         subtotal: receipt.subtotal,
         deliveryFee: receipt.deliveryFee,
         town: receipt.customer.town,
+        discountCode: receipt.discountCode,
+        discountOff: receipt.discountOff,
         trackUrl: receipt.id ? `${window.location.origin}/orders/${receipt.id}` : undefined,
         total: receipt.total,
         orderNumber: receipt.order_number,
@@ -87,6 +89,12 @@ export default function OrderConfirmation() {
                   <Text hasTabularNumbers>{peso(i.price * i.quantity)}</Text>
                 </HStack>
               ))}
+              {Number(receipt.discountOff) > 0 && (
+                <HStack justify="between">
+                  <Text color="secondary">Discount ({receipt.discountCode})</Text>
+                  <Text hasTabularNumbers>−{peso(receipt.discountOff)}</Text>
+                </HStack>
+              )}
               <HStack justify="between">
                 <Text color="secondary">Delivery</Text>
                 <Text hasTabularNumbers>{receipt.deliveryFee ? peso(receipt.deliveryFee) : "Free"}</Text>

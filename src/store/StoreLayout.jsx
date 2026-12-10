@@ -35,7 +35,12 @@ function PageTracker() {
 
 function StoreCart() {
   const store = useStore();
-  const message = orderMessage({ ...store, deliveryFee: store.delivery.fee });
+  const message = orderMessage({
+    ...store,
+    deliveryFee: store.delivery.fee,
+    discountCode: store.discount?.code,
+    discountOff: store.discountOff,
+  });
   return (
     <CartDrawer
       footerActions={

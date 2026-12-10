@@ -409,6 +409,12 @@ export default function Orders() {
                   <Text hasTabularNumbers>{peso(i.price * i.quantity)}</Text>
                 </HStack>
               ))}
+              {Number(selected.discount_amount) > 0 && (
+                <HStack justify="between">
+                  <Text color="secondary">Discount ({selected.discount_code})</Text>
+                  <Text hasTabularNumbers>−{peso(selected.discount_amount)}</Text>
+                </HStack>
+              )}
               <HStack justify="between">
                 <Text color="secondary">Delivery</Text>
                 <Text hasTabularNumbers>

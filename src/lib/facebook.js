@@ -4,7 +4,10 @@ import { peso } from "./format";
 export function messengerHandle(value = "") {
   return String(value)
     .trim()
-    .replace(/^https?:\/\/(www\.)?(m\.me|facebook\.com|fb\.com|messenger\.com\/t)\//i, "")
+    .replace(
+      /^https?:\/\/(www\.)?(m\.me|facebook\.com|fb\.com|messenger\.com\/t)\//i,
+      "",
+    )
     .replace(/[/?#].*$/, "");
 }
 
@@ -19,18 +22,41 @@ export function messengerLink(username, text) {
 }
 
 /** A readable order summary to paste into Messenger. */
-export function orderMessage({ cart, subtotal, deliveryFee, total, orderNumber, customer, town, trackUrl }) {
+export function orderMessage({
+  cart,
+  subtotal,
+  deliveryFee,
+  total,
+  orderNumber,
+  customer,
+  town,
+  trackUrl,
+  discountCode,
+  discountOff,
+}) {
   const lines = [
-    orderNumber ? `Hi Casa Crumb! I just placed order #${orderNumber}:` : "Hi Casa Crumb! I'd like to order:",
-    ...cart.map((i) => `• ${i.quantity} × ${i.name} — ${peso(i.price * i.quantity)}`),
+    orderNumber
+      ? `Hi Casa Crumb! I just placed order #${orderNumber}:`
+      : "Hi Casa Crumb! I'd like to order:",
+    ...cart.map(
+      (i) => `• ${i.quantity} × ${i.name} — ${peso(i.price * i.quantity)}`,
+    ),
     `Subtotal: ${peso(subtotal)}`,
+    ...(discountOff
+      ? [`Discount (${discountCode}): -${peso(discountOff)}`]
+      : []),
     deliveryFee == null
       ? "Delivery: depends on my town"
       : `Delivery${town ? ` to ${town}` : ""}: ${deliveryFee ? peso(deliveryFee) : "Free"}`,
     `Total: ${peso(total)}`,
   ];
   if (customer) {
-    lines.push("", `Name: ${customer.name}`, `Phone: ${customer.phone}`, `Address: ${customer.address}`);
+    lines.push(
+      "",
+      `Name: ${customer.name}`,
+      `Phone: ${customer.phone}`,
+      `Address: ${customer.address}`,
+    );
     if (customer.notes) lines.push(`Notes: ${customer.notes}`);
   }
   if (trackUrl) lines.push("", `My order: ${trackUrl}`);
