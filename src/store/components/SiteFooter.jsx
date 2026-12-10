@@ -21,6 +21,15 @@ export function SiteFooter({ socialLinks }) {
       ],
     },
     {
+      title: "Help",
+      links: [
+        { label: "Delivery and fees", href: "/policies#delivery" },
+        { label: "Payment", href: "/policies#payment" },
+        { label: "Cancelling an order", href: "/policies#cancellation" },
+        { label: "Damaged boxes", href: "/policies#damaged" },
+      ],
+    },
+    {
       title: "Visit",
       links: [
         { label: settings.address, href: "/#story" },

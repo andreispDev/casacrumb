@@ -14,6 +14,7 @@ const OrderConfirmation = lazy(() => import("./store/pages/OrderConfirmation"));
 const OrderStatus = lazy(() => import("./store/pages/OrderStatus"));
 const Blog = lazy(() => import("./store/pages/Blog"));
 const BlogPost = lazy(() => import("./store/pages/BlogPost"));
+const Policies = lazy(() => import("./store/pages/Policies"));
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 const loading = (
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="orders/:id" element={page(<OrderStatus />)} />
           <Route path="blog" element={page(<Blog />)} />
           <Route path="blog/:slug" element={page(<BlogPost />)} />
+          <Route path="policies" element={page(<Policies />)} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
