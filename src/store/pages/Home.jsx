@@ -112,15 +112,15 @@ function Hero({ products }) {
             <span className="cc-label text-caramel-deep">
               Artisan bakes from Lipa City
             </span>
-            <h1 className="cc-hero-bold m-0 text-primary">
+            <h1 className="cc-hero-bold m-0 text-primary md:pr-16">
               <DominoText>
-                Cookies baked the *day before* they reach you
+                *Homemade* cookies with soft, chewy centers
               </DominoText>
             </h1>
             <span className="block max-w-md">
               <Text type="large" color="secondary">
-                Small batches of chewy, generous cookies, delivered anywhere in
-                Batangas. Boxes start at {settings.min_order_cookies ?? 6}{" "}
+                Mixed by hand with browned butter, baked the day before
+                delivery anywhere in Batangas. Boxes start at {settings.min_order_cookies ?? 6}{" "}
                 cookies.
               </Text>
             </span>
@@ -162,7 +162,7 @@ function Hero({ products }) {
           </VStack>
         </span>
 
-        <span className="relative order-first mx-auto mb-10 block w-3/5 max-w-md sm:w-4/5 md:order-none md:mb-0 md:w-full">
+        <span className="relative order-first mx-auto mb-10 block w-1/2 max-w-md sm:w-4/5 md:order-none md:mb-0 md:w-full">
           {lead ? (
             <span className="relative block aspect-square">
               <svg
