@@ -11,6 +11,7 @@ const Shop = lazy(() => import("./store/pages/Shop"));
 const ProductDetail = lazy(() => import("./store/pages/ProductDetail"));
 const Checkout = lazy(() => import("./store/pages/Checkout"));
 const OrderConfirmation = lazy(() => import("./store/pages/OrderConfirmation"));
+const OrderStatus = lazy(() => import("./store/pages/OrderStatus"));
 const Blog = lazy(() => import("./store/pages/Blog"));
 const BlogPost = lazy(() => import("./store/pages/BlogPost"));
 const AdminApp = lazy(() => import("./admin/AdminApp"));
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="product/:slug" element={page(<ProductDetail />)} />
           <Route path="checkout" element={page(<Checkout />)} />
           <Route path="order/:number" element={page(<OrderConfirmation />)} />
+          <Route path="orders/:id" element={page(<OrderStatus />)} />
           <Route path="blog" element={page(<Blog />)} />
           <Route path="blog/:slug" element={page(<BlogPost />)} />
           <Route path="*" element={<NotFound />} />

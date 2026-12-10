@@ -93,6 +93,7 @@ export const DEFAULT_SETTINGS = {
   lead_days: 2,
   min_order_cookies: 6,
   cod_max: 2000,
+  cancel_days_before: 2,
   gcash_pay_hours: 12,
   gcash_number: "",
   gcash_name: "",

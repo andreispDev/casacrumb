@@ -94,3 +94,36 @@ export function dateProblem(iso, qty, settings = {}, booked = {}, now = new Date
   }
   return null;
 }
+
+// ── Cancellation ────────────────────────────────────────────────────────────
+// Free cancellation with a full refund until the end of the day two days
+// before delivery (settings.cancel_days_before, default 2). After that the
+// cookies are already being prepared.
+
+export const DEFAULT_CANCEL_DAYS = 2;
+
+/** The last moment a customer can cancel, as a local Date (11:59:59 PM). */
+export function cancelDeadline(deliveryIso, settings = {}) {
+  if (!deliveryIso) return null;
+  const days = Number(settings.cancel_days_before ?? DEFAULT_CANCEL_DAYS);
+  const d = fromIso(addDays(deliveryIso, -days));
+  d.setHours(23, 59, 59, 999);
+  return d;
+}
+
+export const CANCELLABLE_STATUSES = ["pending", "confirmed"];
+
+export function canCancel(order, settings = {}, now = new Date()) {
+  if (!order || !CANCELLABLE_STATUSES.includes(order.status)) return false;
+  const deadline = cancelDeadline(order.delivery_date, settings);
+  return Boolean(deadline) && now <= deadline;
+}
+
+export const deadlineText = (date) =>
+  date.toLocaleString("en-PH", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });

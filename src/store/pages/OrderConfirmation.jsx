@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { TextInput } from "@astryxdesign/core/TextInput";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
@@ -11,8 +9,9 @@ import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { CircleCheck } from "lucide-react";
 import { MessengerIcon } from "../../components/BrandIcons";
 import { messengerLink, orderMessage } from "../../lib/facebook";
-import { PAYMENT_METHODS, isGcashRef, submitGcashRef } from "../../lib/api/orders";
-import { dateTime, peso } from "../../lib/format";
+import { PAYMENT_METHODS } from "../../lib/api/orders";
+import { GcashPayment } from "../components/GcashPayment";
+import { peso } from "../../lib/format";
 import { longDate } from "../../lib/schedule";
 import { useStore } from "../StoreContext";
 import { track } from "../../lib/api/analytics";
@@ -27,98 +26,6 @@ function readReceipt(state, number) {
   }
 }
 
-/** GCash: amount, where to send it, the deadline, and the reference box. */
-function GcashPayment({ receipt, settings }) {
-  const saved = (() => {
-    try {
-      return sessionStorage.getItem(`casacrumb:gcash-ref:${receipt.id}`) || "";
-    } catch {
-      return "";
-    }
-  })();
-  const [ref, setRef] = useState("");
-  const [sentRef, setSentRef] = useState(saved);
-  const [error, setError] = useState("");
-  const [isSending, setSending] = useState(false);
-
-  const send = async (e) => {
-    e.preventDefault();
-    if (!isGcashRef(ref)) {
-      setError("Enter the 13-digit reference number from your GCash receipt.");
-      return;
-    }
-    setSending(true);
-    setError("");
-    try {
-      await submitGcashRef(receipt.id, ref);
-      const clean = ref.replace(/\D/g, "");
-      try {
-        sessionStorage.setItem(`casacrumb:gcash-ref:${receipt.id}`, clean);
-      } catch {
-        /* ignore */
-      }
-      setSentRef(clean);
-    } catch (err) {
-      setError(err.message || "We couldn't save that. Please try again.");
-    } finally {
-      setSending(false);
-    }
-  };
-
-  if (sentRef) {
-    return (
-      <VStack gap={2} align="center">
-        <span className="cc-label text-caramel-deep">Reference received</span>
-        <Text justify="center">
-          Thanks! We'll check {sentRef} in GCash and confirm your order shortly.
-        </Text>
-      </VStack>
-    );
-  }
-
-  return (
-    <VStack gap={4} width="100%">
-      <VStack gap={1} align="center">
-        <span className="cc-label text-caramel-deep">Pay with GCash</span>
-        <span className="cc-serif text-4xl tabular-nums">{peso(receipt.total)}</span>
-      </VStack>
-      {settings.gcash_number ? (
-        <VStack gap={1} align="center">
-          <Text justify="center">
-            Send to <strong>{settings.gcash_number}</strong>
-            {settings.gcash_name ? ` (${settings.gcash_name})` : ""}
-          </Text>
-        </VStack>
-      ) : (
-        <Text justify="center" color="secondary">
-          We'll message you our GCash number in a few minutes.
-        </Text>
-      )}
-      {receipt.pay_by && (
-        <Text type="supporting" color="secondary" justify="center">
-          Please pay by {dateTime(receipt.pay_by)}. Unpaid orders are cancelled after that so the
-          bake slot can go to someone else.
-        </Text>
-      )}
-      <form onSubmit={send} noValidate>
-        <VStack gap={3}>
-          <TextInput
-            label="GCash reference number"
-            description="13 digits, on your GCash receipt after you pay."
-            inputMode="numeric"
-            placeholder="1234 567 890123"
-            value={ref}
-            onChange={setRef}
-            width="100%"
-            status={error ? { type: "error", message: error } : undefined}
-          />
-          <Button type="submit" label="Send reference" variant="primary" width="100%" isLoading={isSending} />
-        </VStack>
-      </form>
-    </VStack>
-  );
-}
-
 export default function OrderConfirmation() {
   const { number } = useParams();
   const { state } = useLocation();
@@ -131,6 +38,7 @@ export default function OrderConfirmation() {
         subtotal: receipt.subtotal,
         deliveryFee: receipt.deliveryFee,
         town: receipt.customer.town,
+        trackUrl: receipt.id ? `${window.location.origin}/orders/${receipt.id}` : undefined,
         total: receipt.total,
         orderNumber: receipt.order_number,
         customer: receipt.customer,
@@ -194,6 +102,15 @@ export default function OrderConfirmation() {
                 Delivering to {receipt.customer.name}, {receipt.customer.address}, {receipt.customer.town}
                 {receipt.customer.delivery_date ? ` on ${longDate(receipt.customer.delivery_date)}` : ""}. Payment:{" "}
                 {PAYMENT_METHODS.find((m) => m.value === receipt.payment_method)?.label}.
+              </Text>
+            </VStack>
+          )}
+          {receipt?.id && (
+            <VStack gap={1} align="center">
+              <Button label="Track or cancel your order" href={`/orders/${receipt.id}`} />
+              <Text type="supporting" color="secondary" justify="center">
+                Free cancellation until {settings.cancel_days_before ?? 2} days before delivery. The link is
+                also in your Messenger order.
               </Text>
             </VStack>
           )}

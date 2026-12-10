@@ -22,6 +22,7 @@ import {
   updateOrderStatus,
   setPaymentStatus,
   paymentInfo,
+  needsRefund,
   ORDER_STATUSES,
   PAYMENT_METHODS,
   statusInfo,
@@ -30,6 +31,7 @@ import { dateTime, peso, shortDate } from "../../lib/format";
 import { PageHeader } from "../components/PageHeader";
 
 export function PaymentBadge({ order }) {
+  if (needsRefund(order)) return <Badge label="Refund due" variant="error" />;
   const p = paymentInfo(order.payment_status);
   const method = order.payment_method === "gcash" ? "GCash" : "COD";
   return <Badge label={`${method}: ${p.label}`} variant={p.variant} />;
@@ -74,6 +76,7 @@ export default function Orders() {
       match: (o) =>
         o.status !== "cancelled" && o.payment_status === "submitted",
     },
+    { value: "refunds", label: "Refunds due", match: needsRefund },
     {
       value: "completed",
       label: "Completed",
@@ -366,6 +369,12 @@ export default function Orders() {
               {selected.cancel_reason && (
                 <Text color="secondary">
                   Cancelled: {selected.cancel_reason}
+                </Text>
+              )}
+              {needsRefund(selected) && (
+                <Text weight="medium">
+                  Send {peso(selected.total)} back to {selected.customer_phone} by GCash, then mark it
+                  refunded.
                 </Text>
               )}
               <HStack gap={2} wrap="wrap">

@@ -1,6 +1,6 @@
 import { supabase, isDemoMode, unwrap, localTable } from "../db";
 import { getProduct } from "./products";
-import { dateProblem } from "../schedule";
+import { canCancel, dateProblem } from "../schedule";
 import { getSettings } from "./settings";
 import { notifyLocal } from "./notifications";
 import { peso } from "../format";
@@ -166,6 +166,69 @@ export async function submitGcashRef(orderId, ref) {
   });
   return true;
 }
+
+/** Fields a customer may see about their own order, looked up by its id. */
+const PUBLIC_FIELDS = [
+  "id",
+  "order_number",
+  "customer_name",
+  "address",
+  "town",
+  "delivery_date",
+  "items",
+  "subtotal",
+  "delivery_fee",
+  "total",
+  "payment_method",
+  "payment_status",
+  "payment_ref",
+  "pay_by",
+  "status",
+  "cancel_reason",
+  "created_at",
+];
+
+export async function getOrderPublic(id) {
+  if (!isDemoMode) {
+    const row = unwrap(await supabase.rpc("get_order_public", { p_order_id: id }));
+    return row || null;
+  }
+  expireUnpaid();
+  const o = local.all().find((r) => r.id === id);
+  return o ? Object.fromEntries(PUBLIC_FIELDS.map((k) => [k, o[k]])) : null;
+}
+
+/** The customer cancels their order before the deadline. */
+export async function cancelOrder(id) {
+  if (!isDemoMode) {
+    unwrap(await supabase.rpc("cancel_order", { p_order_id: id }));
+    return getOrderPublic(id);
+  }
+  const settings = await getSettings();
+  const o = local.all().find((r) => r.id === id);
+  if (!o) throw new Error("We couldn't find that order.");
+  if (!canCancel(o, settings)) {
+    throw new Error("This order can no longer be cancelled online. Message us and we'll help.");
+  }
+  local.update(id, {
+    status: "cancelled",
+    cancel_reason: "Cancelled by the customer",
+    cancelled_at: new Date().toISOString(),
+  });
+  notifyLocal({
+    type: "order",
+    title: `Order #${o.order_number} cancelled`,
+    body:
+      o.payment_status === "paid"
+        ? `${o.customer_name} cancelled. Refund ${peso(o.total)} by GCash.`
+        : `${o.customer_name} cancelled before paying.`,
+    link: "/admin/orders",
+  });
+  return getOrderPublic(id);
+}
+
+/** A paid order that was cancelled and still needs its money sent back. */
+export const needsRefund = (o) => o.status === "cancelled" && o.payment_status === "paid";
 
 /** Admin: record that the money arrived (or was refunded). */
 export async function setPaymentStatus(id, payment_status) {
