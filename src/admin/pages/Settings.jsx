@@ -14,6 +14,9 @@ import { getSettings, saveSettings } from "../../lib/api/settings";
 import { messengerHandle, messengerLink } from "../../lib/facebook";
 import { FacebookIcon, MessengerIcon } from "../../components/BrandIcons";
 import { PageHeader } from "../components/PageHeader";
+import { Switch } from "@astryxdesign/core/Switch";
+import { Selector } from "@astryxdesign/core/Selector";
+import { zonesFrom } from "../../lib/zones";
 
 function Section({ title, description, children }) {
   return (
@@ -51,6 +54,12 @@ export default function Settings() {
   }
 
   const set = (field) => (value) => setForm((f) => ({ ...f, [field]: value }));
+  const zones = form ? zonesFrom(form) : [];
+  const setZone = (i, field, value) =>
+    setForm((f) => ({
+      ...f,
+      delivery_zones: zonesFrom(f).map((z, j) => (j === i ? { ...z, [field]: value } : z)),
+    }));
 
   const save = async (e) => {
     e.preventDefault();
@@ -65,6 +74,16 @@ export default function Settings() {
           gcash_pay_hours: Number(form.gcash_pay_hours) || 12,
           gcash_number: (form.gcash_number || "").trim(),
           gcash_name: (form.gcash_name || "").trim(),
+          delivery_zones: zonesFrom(form).map(({ towns_text, ...z }) => ({
+            ...z,
+            towns:
+              towns_text == null
+                ? z.towns
+                : towns_text
+                    .split(",")
+                    .map((t) => t.trim())
+                    .filter(Boolean),
+          })),
         }),
       );
       showToast({ body: "Settings saved — the store updates on next visit" });
@@ -152,6 +171,63 @@ export default function Settings() {
               width="100%"
             />
           </section>
+        </Section>
+
+        <Section
+          title="Delivery zones"
+          description="Each town belongs to one zone. A town that isn't listed can't be chosen at checkout."
+        >
+          {zones.map((z, i) => (
+            <span key={z.id} className="block border-b border-border pb-5 last:border-b-0 last:pb-0">
+              <VStack gap={3}>
+                <HStack justify="between" align="center" gap={3}>
+                  <Text type="label" weight="semibold">
+                    Zone {i + 1}
+                  </Text>
+                  <Switch label="Delivering" value={z.is_active !== false} onChange={(v) => setZone(i, "is_active", v)} />
+                </HStack>
+                <section className="grid gap-4 sm:grid-cols-2">
+                  <TextInput label="Name" value={z.name} onChange={(v) => setZone(i, "name", v)} width="100%" />
+                  <NumberInput
+                    label="Delivery fee"
+                    units="₱"
+                    min={0}
+                    value={Number(z.fee)}
+                    onChange={(v) => setZone(i, "fee", Number(v) || 0)}
+                    width="100%"
+                  />
+                  <Selector
+                    label="Over the free-delivery amount"
+                    options={[
+                      { value: "free", label: "Delivery is free" },
+                      { value: "discount", label: "Take an amount off" },
+                    ]}
+                    value={z.free_rule || "free"}
+                    onChange={(v) => v && setZone(i, "free_rule", v)}
+                    width="100%"
+                  />
+                  {z.free_rule === "discount" && (
+                    <NumberInput
+                      label="Amount off"
+                      units="₱"
+                      min={0}
+                      value={Number(z.discount) || 0}
+                      onChange={(v) => setZone(i, "discount", Number(v) || 0)}
+                      width="100%"
+                    />
+                  )}
+                </section>
+                <TextArea
+                  label="Towns"
+                  description="Separate towns with commas, spelled the way customers know them."
+                  value={z.towns_text ?? z.towns.join(", ")}
+                  onChange={(v) => setZone(i, "towns_text", v)}
+                  rows={2}
+                  width="100%"
+                />
+              </VStack>
+            </span>
+          ))}
         </Section>
 
         <Section

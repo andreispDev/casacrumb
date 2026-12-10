@@ -197,3 +197,18 @@ a[role="button"]:active {
     transition: none;
   }
 }
+
+/* Print only the kitchen's baking list. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .cc-print,
+  .cc-print * {
+    visibility: visible;
+  }
+  .cc-print {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+}

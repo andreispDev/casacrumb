@@ -1,6 +1,7 @@
 import {
   Bell,
   ChartColumn,
+  CookingPot,
   LayoutDashboard,
   Mail,
   Newspaper,
@@ -20,6 +21,7 @@ export const ADMIN_NAV = [
     items: [
       { label: "Dashboard", href: "/admin", icon: LayoutDashboard, end: true },
       { label: "Orders", href: "/admin/orders", icon: ShoppingCart, badge: "pendingOrders" },
+      { label: "Kitchen", href: "/admin/kitchen", icon: CookingPot },
       { label: "Products", href: "/admin/products", icon: Package },
       { label: "Discount codes", href: "/admin/discounts", icon: TicketPercent },
       { label: "Analytics", href: "/admin/analytics", icon: ChartColumn },

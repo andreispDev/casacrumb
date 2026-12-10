@@ -235,6 +235,37 @@ export async function cancelOrder(id) {
   return getOrderPublic(id);
 }
 
+/**
+ * Admin: a free replacement for a damaged order (replace-only policy). Copies
+ * the cookies and address, costs nothing, and is ready to bake.
+ */
+export async function createReplacement(order, { delivery_date, note = "" }) {
+  if (!delivery_date) throw new Error("Choose a delivery day for the replacement.");
+  const row = {
+    customer_name: order.customer_name,
+    customer_phone: order.customer_phone,
+    customer_email: order.customer_email || "",
+    address: order.address,
+    town: order.town || "",
+    delivery_zone: order.delivery_zone || "",
+    notes: [`Replacement for #${order.order_number}`, note.trim()].filter(Boolean).join(". "),
+    delivery_date,
+    items: order.items,
+    subtotal: 0,
+    delivery_fee: 0,
+    total: 0,
+    payment_method: order.payment_method === "gcash" ? "gcash" : "cod",
+    payment_status: "paid",
+    status: "confirmed",
+    replaces_order: order.order_number,
+  };
+  if (isDemoMode) {
+    const order_number = 1001 + local.all().length;
+    return local.insert({ ...row, order_number, payment_ref: "", pay_by: null, paid_at: null });
+  }
+  return unwrap(await supabase.from("orders").insert(row).select().single());
+}
+
 /** A paid order that was cancelled and still needs its money sent back. */
 export const needsRefund = (o) => o.status === "cancelled" && o.payment_status === "paid";
 

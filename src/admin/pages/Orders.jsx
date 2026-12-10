@@ -23,14 +23,77 @@ import {
   setPaymentStatus,
   paymentInfo,
   needsRefund,
+  createReplacement,
   ORDER_STATUSES,
   PAYMENT_METHODS,
   statusInfo,
 } from "../../lib/api/orders";
 import { dateTime, peso, shortDate } from "../../lib/format";
+import { addDays, todayIso } from "../../lib/schedule";
+import { DateInput } from "@astryxdesign/core/DateInput";
 import { PageHeader } from "../components/PageHeader";
 
+/** Replace-only policy: a free copy of a damaged order, for a day you pick. */
+function ReplacementForm({ order, onCreated }) {
+  const [isOpen, setOpen] = useState(false);
+  const [day, setDay] = useState(addDays(todayIso(), 1));
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  const [isSaving, setSaving] = useState(false);
+
+  if (!isOpen) {
+    return (
+      <VStack gap={1}>
+        <Button label="Create replacement" onClick={() => setOpen(true)} />
+        <Text type="supporting" color="secondary">
+          For a box that arrived damaged. The customer sends a photo within 24 hours; the replacement is free.
+        </Text>
+      </VStack>
+    );
+  }
+
+  const create = async () => {
+    setSaving(true);
+    setError("");
+    try {
+      onCreated(await createReplacement(order, { delivery_date: day, note }));
+      setOpen(false);
+      setNote("");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <VStack gap={3}>
+      <Text type="label" weight="semibold">
+        Free replacement for #{order.order_number}
+      </Text>
+      <DateInput label="Deliver on" value={day} onChange={(v) => setDay(v || "")} min={todayIso()} />
+      <TextInput
+        label="What happened"
+        placeholder="e.g. Box crushed, 3 cookies broken"
+        value={note}
+        onChange={setNote}
+        width="100%"
+      />
+      {error && (
+        <Text color="error" weight="medium">
+          {error}
+        </Text>
+      )}
+      <HStack gap={2}>
+        <Button label="Create replacement" variant="primary" isLoading={isSaving} onClick={create} />
+        <Button label="Cancel" variant="ghost" onClick={() => setOpen(false)} />
+      </HStack>
+    </VStack>
+  );
+}
+
 export function PaymentBadge({ order }) {
+  if (order.replaces_order) return <Badge label={`Replaces #${order.replaces_order}`} variant="info" />;
   if (needsRefund(order)) return <Badge label="Refund due" variant="error" />;
   const p = paymentInfo(order.payment_status);
   const method = order.payment_method === "gcash" ? "GCash" : "COD";
@@ -433,6 +496,18 @@ export default function Orders() {
               icon={<Icon icon={Phone} size="sm" />}
               href={`tel:${selected.customer_phone.replace(/\s/g, "")}`}
             />
+            {selected.status !== "cancelled" && !selected.replaces_order && (
+              <>
+                <Divider />
+                <ReplacementForm
+                  order={selected}
+                  onCreated={(created) => {
+                    setOrders((rows) => [created, ...rows]);
+                    showToast({ body: `Replacement #${created.order_number} created` });
+                  }}
+                />
+              </>
+            )}
           </VStack>
         )}
       </Drawer>
