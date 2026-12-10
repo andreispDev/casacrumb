@@ -9,6 +9,7 @@ import { useStore } from "../StoreContext";
 import { zonesFrom } from "../../lib/zones";
 import { peso } from "../../lib/format";
 import { messengerLink } from "../../lib/facebook";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 /** Every number below comes from admin Settings, so the policies never go stale. */
 const TOPICS = [
@@ -48,9 +49,10 @@ export default function Policies() {
   const { settings } = useStore();
   const { hash } = useLocation();
 
-  useEffect(() => {
-    document.title = `Policies · ${settings.store_name}`;
-  }, [settings.store_name]);
+  usePageMeta({
+    title: "Ordering, delivery and cancellation policies",
+    description: "How ordering works at Casa Crumb: delivery fees by town, GCash and cash on delivery, free cancellation, and replacements for damaged boxes.",
+  });
 
   // Jump to a topic when the page opens on a link like /policies#cancellation.
   useEffect(() => {
@@ -185,6 +187,10 @@ export default function Policies() {
             order, and your email only if you want a receipt. We use them to
             bake, deliver and reach you about your order, and never sell or
             share them. Message us to have your details deleted.
+          </Text>
+          <Text>
+            The full details are in our{" "}
+            <Link href="/privacy">privacy policy</Link>.
           </Text>
         </Topic>
 

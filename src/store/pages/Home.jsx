@@ -31,11 +31,12 @@ import { ReviewsSection } from "../components/ReviewsSection";
 import { useReveal } from "../../lib/useReveal";
 import { peso } from "../../lib/format";
 import { lowestFee, townOptions } from "../../lib/zones";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 
 
 const STORY_PHOTO =
-  "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=1200&q=80&fit=crop";
+  "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=1200&q=75&fit=crop&auto=format";
 
 const ORBIT = [
   "cc-orbit-1 cc-pop-1",
@@ -123,9 +124,6 @@ function Hero({ products }) {
                 cookies.
               </Text>
             </span>
-            <span className="block w-full max-w-md">
-              <TownCheck />
-            </span>
             <HStack gap={3} wrap="wrap" align="center">
               <Button
                 label="Shop cookies"
@@ -147,6 +145,9 @@ function Hero({ products }) {
                 Order on Messenger
               </a>
             </HStack>
+            <span className="block w-full max-w-md">
+              <TownCheck />
+            </span>
             <span className="cc-enter cc-delay-2 flex max-w-sm items-center gap-4 rounded-3xl bg-cocoa p-4 pr-6 text-cream shadow-lg">
               <BakeSeal size="sm" />
               <VStack gap={0.5}>
@@ -161,7 +162,7 @@ function Hero({ products }) {
           </VStack>
         </span>
 
-        <span className="relative order-first mx-auto mb-10 block w-4/5 max-w-md md:order-none md:mb-0 md:w-full">
+        <span className="relative order-first mx-auto mb-10 block w-3/5 max-w-md sm:w-4/5 md:order-none md:mb-0 md:w-full">
           {lead ? (
             <span className="relative block aspect-square">
               <svg
@@ -518,6 +519,7 @@ function Journal({ posts }) {
 }
 
 export default function Home() {
+  usePageMeta();
   const [products, setProducts] = useState(null);
   const [posts, setPosts] = useState([]);
   const page = useRef(null);

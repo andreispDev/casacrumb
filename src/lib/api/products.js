@@ -9,19 +9,23 @@ const sortProducts = (rows) =>
     (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name),
   );
 
+/** The bundled photos moved from PNG to WebP; fix rows saved before that. */
+export const productImage = (url) => (url || "").replace(/^\/products\/([\w-]+)\.png$/, "/products/$1.webp");
+const withImage = (p) => (p ? { ...p, image_url: productImage(p.image_url) } : p);
+
 export async function listProducts({ includeInactive = false } = {}) {
   if (isDemoMode) {
     const rows = local.all();
-    return sortProducts(includeInactive ? rows : rows.filter((p) => p.is_active));
+    return sortProducts(includeInactive ? rows : rows.filter((p) => p.is_active)).map(withImage);
   }
   let q = supabase.from("products").select("*").order("sort_order").order("name");
   if (!includeInactive) q = q.eq("is_active", true);
-  return unwrap(await q);
+  return unwrap(await q).map(withImage);
 }
 
 export async function getProduct(idOrSlug) {
   if (isDemoMode) {
-    return local.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
+    return withImage(local.find((p) => p.id === idOrSlug || p.slug === idOrSlug));
   }
   const { data, error } = await supabase
     .from("products")
@@ -29,7 +33,7 @@ export async function getProduct(idOrSlug) {
     .eq(isUuid(idOrSlug) ? "id" : "slug", idOrSlug)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  return withImage(data);
 }
 
 function normalize(input) {

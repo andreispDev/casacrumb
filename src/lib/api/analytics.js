@@ -1,4 +1,5 @@
 import { supabase, isDemoMode, unwrap, localTable, uid } from "../db";
+import { getConsent } from "../consent";
 
 const local = localTable("analytics_events", []);
 const SESSION_KEY = "casacrumb:sid";
@@ -32,6 +33,8 @@ function externalReferrer() {
 
 /** Record a storefront event. Never throws: analytics must not break the shop. */
 export function track(event, { product_id = null, value = null, path } = {}) {
+  // Only count visitors who said yes to statistics.
+  if (getConsent() !== "accepted") return;
   const row = {
     event,
     path: (path ?? location.pathname).slice(0, 300),

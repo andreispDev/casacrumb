@@ -31,6 +31,8 @@ import {
 import { peso } from "../../lib/format";
 import { useStore } from "../StoreContext";
 import { DiscountField } from "../components/DiscountField";
+import { usePageMeta } from "../../lib/usePageMeta";
+import { SpamTrap, useSpamGuard } from "../../components/SpamTrap";
 
 const PAYMENT_HINTS = {
   gcash:
@@ -46,6 +48,8 @@ const DAY_NOTE = {
 };
 
 export default function Checkout() {
+  const guard = useSpamGuard(2000);
+  usePageMeta({ title: "Checkout", noindex: true });
   const store = useStore();
   const {
     cart,
@@ -141,6 +145,10 @@ export default function Checkout() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (guard.isBot()) {
+      setSubmitError("Please check your details and try again.");
+      return;
+    }
     const next = {};
     if (!form.name.trim()) next.name = "Enter your name.";
     if (!/^[+\d][\d\s-]{6,}$/.test(form.phone.trim()))
@@ -192,7 +200,8 @@ export default function Checkout() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-10">
-      <form onSubmit={submit}>
+      <form onSubmit={submit} className="relative">
+        <SpamTrap guard={guard} />
         <VStack gap={6}>
           <Heading level={1} type="display-2">
             Checkout

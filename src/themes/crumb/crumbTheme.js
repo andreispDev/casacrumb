@@ -55,7 +55,7 @@ export const crumbTheme = defineTheme({
   localTokens: {
     "--color-brand-cocoa": "#493126",
     "--color-brand-caramel": "#B96C43",
-    "--color-brand-caramel-deep": "#9A5530",
+    "--color-brand-caramel-deep": "#8A4A28",
     "--color-brand-cream": "#E9D9C5",
   },
   components: {

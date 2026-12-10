@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { StoreProvider, useStore } from "./StoreContext";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
+import { CookieBanner } from "./components/CookieBanner";
 import { CartDrawer } from "./components/CartDrawer";
 import { MessengerButton } from "./components/MessengerButton";
 import { SocialLinks } from "./components/SocialLinks";
@@ -83,6 +84,7 @@ export default function StoreLayout() {
       <SiteFooter socialLinks={<SocialLinks />} />
       <StoreCart />
       <MessengerButton />
+      <CookieBanner />
     </StoreProvider>
   );
 }

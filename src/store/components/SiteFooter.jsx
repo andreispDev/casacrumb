@@ -78,9 +78,17 @@ export function SiteFooter({ socialLinks }) {
             <Text type="supporting" color="secondary">
               © {year} {settings.store_name}. Baked with care in Batangas.
             </Text>
-            <Link href="/admin" color="secondary" type="supporting">
-              Staff login
-            </Link>
+            <HStack gap={4} wrap="wrap">
+              <Link href="/privacy" color="secondary" type="supporting">
+                Privacy
+              </Link>
+              <Link href="/terms" color="secondary" type="supporting">
+                Terms
+              </Link>
+              <Link href="/admin" color="secondary" type="supporting">
+                Staff login
+              </Link>
+            </HStack>
           </HStack>
         </VStack>
       </span>

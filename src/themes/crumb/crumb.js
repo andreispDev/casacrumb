@@ -224,7 +224,7 @@ export const crumbTheme = {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)",
     "--color-brand-cocoa": "#493126",
     "--color-brand-caramel": "#B96C43",
-    "--color-brand-caramel-deep": "#9A5530",
+    "--color-brand-caramel-deep": "#8A4A28",
     "--color-brand-cream": "#E9D9C5"
   },
   __localTokenOwners: {

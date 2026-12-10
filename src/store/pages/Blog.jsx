@@ -7,8 +7,13 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { VStack } from "@astryxdesign/core/Stack";
 import { listPosts } from "../../lib/api/blog";
 import { PostCard } from "../components/PostCard";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 export default function Blog() {
+  usePageMeta({
+    title: "Journal",
+    description: "Baking notes, new flavours and behind-the-scenes stories from the Casa Crumb kitchen in Lipa City.",
+  });
   const [posts, setPosts] = useState(null);
 
   useEffect(() => {

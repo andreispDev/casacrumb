@@ -3,6 +3,7 @@ import { getSettings } from "../lib/api/settings";
 import { DEFAULT_SETTINGS } from "../lib/seed";
 import { track } from "../lib/api/analytics";
 import { deliveryQuote } from "../lib/zones";
+import { productImage } from "../lib/api/products";
 import { checkDiscount, discountAmount, discountProblem } from "../lib/api/discounts";
 
 const StoreContext = createContext(null);
@@ -12,7 +13,7 @@ const CODE_KEY = "casacrumb:discount";
 
 function loadCart() {
   try {
-    return JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+    return JSON.parse(localStorage.getItem(CART_KEY) || "[]").map((i) => ({ ...i, image_url: productImage(i.image_url) }));
   } catch {
     return [];
   }

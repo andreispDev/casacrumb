@@ -14,6 +14,7 @@ import { listProducts } from "../../lib/api/products";
 import { ProductCard } from "../components/ProductCard";
 import { useStore } from "../StoreContext";
 import { peso } from "../../lib/format";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 const SORTS = [
   { value: "featured", label: "Featured" },
@@ -23,6 +24,10 @@ const SORTS = [
 ];
 
 export default function Shop() {
+  usePageMeta({
+    title: "Shop cookies",
+    description: "Every Casa Crumb cookie, from Walnut Royale to Velvet Dream. Mix any flavours, from 6 cookies a box, delivered across Batangas.",
+  });
   const { settings } = useStore();
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState(null);

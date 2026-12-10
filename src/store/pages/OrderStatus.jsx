@@ -26,6 +26,7 @@ import {
 } from "../../lib/schedule";
 import { GcashPayment } from "../components/GcashPayment";
 import { useStore } from "../StoreContext";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 /** What the customer should know about where their order stands. */
 function statusLine(order) {
@@ -57,6 +58,7 @@ function statusLine(order) {
  * it free of charge until the deadline.
  */
 export default function OrderStatus() {
+  usePageMeta({ title: "Your order", noindex: true });
   const { id } = useParams();
   const { settings } = useStore();
   const [order, setOrder] = useState(undefined);

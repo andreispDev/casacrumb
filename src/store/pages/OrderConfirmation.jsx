@@ -15,6 +15,7 @@ import { peso } from "../../lib/format";
 import { longDate } from "../../lib/schedule";
 import { useStore } from "../StoreContext";
 import { track } from "../../lib/api/analytics";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 function readReceipt(state, number) {
   if (state) return state;
@@ -27,6 +28,7 @@ function readReceipt(state, number) {
 }
 
 export default function OrderConfirmation() {
+  usePageMeta({ title: "Order placed", noindex: true });
   const { number } = useParams();
   const { state } = useLocation();
   const { settings } = useStore();

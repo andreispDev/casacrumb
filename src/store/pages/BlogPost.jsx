@@ -12,6 +12,7 @@ import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { getPost, readingTime } from "../../lib/api/blog";
 import { shortDate } from "../../lib/format";
 import NotFound from "./NotFound";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 export default function BlogPostRoute() {
   const { slug } = useParams();
@@ -27,12 +28,7 @@ function BlogPost({ slug }) {
       .catch(() => setPost(null));
   }, [slug]);
 
-  useEffect(() => {
-    if (post) document.title = `${post.title} — Casa Crumb`;
-    return () => {
-      document.title = "Casa Crumb — Artisan Cookies";
-    };
-  }, [post]);
+  usePageMeta({ title: post?.title, description: post?.excerpt });
 
   if (post === null) return <NotFound />;
 

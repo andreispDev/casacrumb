@@ -20,6 +20,7 @@ import { messengerLink } from "../../lib/facebook";
 import { track } from "../../lib/api/analytics";
 import { bakeDayFor, earliestDelivery, longDate, weekdayName } from "../../lib/schedule";
 import { CookieDoodle } from "../components/CookieDoodle";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 /** Remount per slug so state resets when moving between products. */
 export default function ProductDetailRoute() {
@@ -50,12 +51,10 @@ function ProductDetail({ slug }) {
     };
   }, [slug]);
 
-  useEffect(() => {
-    if (product) document.title = `${product.name} — ${settings.store_name}`;
-    return () => {
-      document.title = "Casa Crumb — Artisan Cookies";
-    };
-  }, [product, settings.store_name]);
+  usePageMeta({
+    title: product ? `${product.name} cookies` : undefined,
+    description: product ? `${product.description} Baked to order in Lipa City, delivered across Batangas.` : undefined,
+  });
 
   if (product === null) return <NotFound />;
 

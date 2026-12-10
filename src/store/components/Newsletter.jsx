@@ -4,18 +4,26 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Button } from "@astryxdesign/core/Button";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
+import { SpamTrap, useSpamGuard } from "../../components/SpamTrap";
 
 /** Email sign-up. `onSubscribe(email)` saves it; without one it only confirms. */
 export function Newsletter({ onSubscribe, isCompact = false }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState("idle"); // idle | saving | done | error
   const [message, setMessage] = useState("");
+  const guard = useSpamGuard();
 
   const submit = async (e) => {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       setState("error");
       setMessage("Enter a valid email address.");
+      return;
+    }
+    if (guard.isBot()) {
+      // Looks automated: act as if it worked, but save nothing.
+      setState("done");
+      setMessage("You're on the list. Watch your inbox for fresh drops.");
       return;
     }
     setState("saving");
@@ -31,7 +39,8 @@ export function Newsletter({ onSubscribe, isCompact = false }) {
   };
 
   const form = (
-    <form onSubmit={submit} className="w-full max-w-md">
+    <form onSubmit={submit} className="relative w-full max-w-md">
+      <SpamTrap guard={guard} />
       <HStack gap={2} align="start">
         <TextInput
           label="Email address"
@@ -87,32 +96,7 @@ export function Newsletter({ onSubscribe, isCompact = false }) {
             New flavors, seasonal drops and members-only offers — no spam, just
             cookies.
           </Text>
-          <form onSubmit={submit} className="w-full max-w-md">
-            <HStack gap={2} align="end">
-              <TextInput
-                label="Email address"
-                isLabelHidden
-                type="email"
-                placeholder="you@email.com"
-                value={email}
-                onChange={setEmail}
-                width="100%"
-                size="lg"
-                status={
-                  state === "error" ? { type: "error", message } : undefined
-                }
-              />
-              <span className="shrink-0">
-                <Button
-                  type="submit"
-                  label="Subscribe"
-                  size="lg"
-                  variant="primary"
-                  isLoading={state === "saving"}
-                />
-              </span>
-            </HStack>
-          </form>
+          {form}
           {state === "done" && (
             <Text color="accent" weight="medium">
               {message}

@@ -12,6 +12,7 @@ import { ArrowLeft, ArrowRight, PenLine, Quote, Star } from "lucide-react";
 import { listReviews, reviewProblem, reviewStats, submitReview } from "../../lib/api/reviews";
 import { DominoText } from "../../components/DominoText";
 import { Stars, StarPicker } from "./Stars";
+import { SpamTrap, useSpamGuard } from "../../components/SpamTrap";
 
 const SWIPE = 60;
 
@@ -130,6 +131,7 @@ function ReviewForm({ onDone }) {
   const [error, setError] = useState("");
   const [isSending, setSending] = useState(false);
   const [isSent, setSent] = useState(false);
+  const guard = useSpamGuard(4000);
   const set = (k) => (v) => {
     setForm((f) => ({ ...f, [k]: v }));
     setError("");
@@ -139,6 +141,7 @@ function ReviewForm({ onDone }) {
     e.preventDefault();
     const problem = reviewProblem(form);
     if (problem) return setError(problem);
+    if (guard.isBot()) return setSent(true); // looks automated: thank it, save nothing
     setSending(true);
     try {
       await submitReview(form);
@@ -168,7 +171,8 @@ function ReviewForm({ onDone }) {
   }
 
   return (
-    <form onSubmit={send} noValidate>
+    <form onSubmit={send} noValidate className="relative">
+      <SpamTrap guard={guard} />
       <VStack gap={5}>
         <VStack gap={1}>
           <Heading level={2}>How were your cookies?</Heading>

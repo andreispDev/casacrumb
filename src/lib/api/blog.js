@@ -1,4 +1,5 @@
 import { supabase, isDemoMode, unwrap, localTable, slugify } from "../db";
+import { productImage } from "./products";
 import { SEED_POSTS } from "../seed";
 
 const local = localTable("blog_posts", SEED_POSTS);
@@ -6,13 +7,15 @@ const local = localTable("blog_posts", SEED_POSTS);
 const byDate = (a, b) =>
   (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at);
 
+const withCover = (p) => (p ? { ...p, cover_url: productImage(p.cover_url) } : p);
+
 export async function listPosts({ includeDrafts = false, limit } = {}) {
   if (isDemoMode) {
     const rows = local
       .all()
       .filter((p) => includeDrafts || p.status === "published")
       .sort(byDate);
-    return limit ? rows.slice(0, limit) : rows;
+    return (limit ? rows.slice(0, limit) : rows).map(withCover);
   }
   let q = supabase
     .from("blog_posts")
@@ -21,11 +24,11 @@ export async function listPosts({ includeDrafts = false, limit } = {}) {
     .order("created_at", { ascending: false });
   if (!includeDrafts) q = q.eq("status", "published");
   if (limit) q = q.limit(limit);
-  return unwrap(await q);
+  return unwrap(await q).map(withCover);
 }
 
 export async function getPost(idOrSlug) {
-  if (isDemoMode) return local.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
+  if (isDemoMode) return withCover(local.find((p) => p.id === idOrSlug || p.slug === idOrSlug));
   const isUuid = /^[0-9a-f-]{36}$/i.test(idOrSlug);
   const { data, error } = await supabase
     .from("blog_posts")
@@ -33,7 +36,7 @@ export async function getPost(idOrSlug) {
     .eq(isUuid ? "id" : "slug", idOrSlug)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  return withCover(data);
 }
 
 function normalize(input, existing) {

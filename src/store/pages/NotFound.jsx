@@ -1,7 +1,9 @@
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Button } from "@astryxdesign/core/Button";
+import { usePageMeta } from "../../lib/usePageMeta";
 
 export default function NotFound() {
+  usePageMeta({ title: "Page not found", noindex: true });
   return (
     <section className="mx-auto max-w-xl px-4 py-24">
       <EmptyState
