@@ -1,6 +1,4 @@
 import { Link } from "react-router-dom";
-import { Badge } from "@astryxdesign/core/Badge";
-import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
@@ -9,9 +7,9 @@ import { useStore } from "../StoreContext";
 import { QuantityStepper } from "./QuantityStepper";
 
 /**
- * Product tile with no box around it: the photo, then name and price on one
- * line, one line of flavour notes, and an always-visible add control that
- * becomes a quantity stepper once the cookie is in the bag.
+ * Product tile with no box: the photo, then a centred serif name and price,
+ * a small tracked-caps tag, and a quiet "Add to bag" text action that turns
+ * into a quantity stepper once the cookie is in the bag.
  */
 export function ProductCard({ product }) {
   const { cart, addToCart, setQuantity } = useStore();
@@ -20,51 +18,41 @@ export function ProductCard({ product }) {
   const href = `/product/${product.slug}`;
 
   return (
-    <VStack gap={3}>
-      <Link to={href} aria-label={product.name} className="group relative block overflow-hidden rounded bg-cream">
+    <VStack gap={4} align="center">
+      <Link to={href} aria-label={product.name} className="group block w-full overflow-hidden rounded bg-cream">
         <img
           src={product.image_url}
           alt=""
           loading="lazy"
-          className="aspect-[4/5] w-full object-cover transition duration-500 ease-out group-hover:scale-103"
+          className="cc-zoom aspect-[4/5] w-full object-cover group-hover:scale-103"
         />
-        {(product.tag || onSale) && (
-          <span className="absolute left-3 top-3 flex gap-2">
-            {product.tag && <Badge label={product.tag} variant="neutral" />}
-            {onSale && <Badge label="Sale" variant="neutral" />}
-          </span>
-        )}
       </Link>
-      <VStack gap={1}>
-        <HStack justify="between" align="baseline" gap={3}>
-          <Link to={href} className="text-cocoa no-underline hover:underline">
-            <Heading level={3} color="inherit">
-              {product.name}
-            </Heading>
-          </Link>
-          <HStack gap={2} align="baseline">
-            {onSale && (
-              <Text type="supporting" color="secondary" hasStrikethrough>
-                {peso(product.compare_at_price)}
-              </Text>
-            )}
-            <Text weight="semibold" hasTabularNumbers>
-              {peso(product.price)}
+      <VStack gap={1} align="center">
+        <span className="cc-label text-caramel-deep">{product.tag || (onSale ? "Sale" : product.category)}</span>
+        <Link to={href} className="text-primary no-underline">
+          <Heading level={3} type="display-3" color="inherit" justify="center">
+            <span className="cc-link">{product.name}</span>
+          </Heading>
+        </Link>
+        <HStack gap={2} align="baseline" justify="center">
+          {onSale && (
+            <Text color="secondary" hasStrikethrough>
+              {peso(product.compare_at_price)}
             </Text>
-          </HStack>
+          )}
+          <span className="cc-serif text-xl tabular-nums">{peso(product.price)}</span>
         </HStack>
-        <Text color="secondary" maxLines={1}>
-          {product.description}
-        </Text>
       </VStack>
       {inBag ? (
-        <QuantityStepper
-          label={product.name}
-          value={inBag}
-          onChange={(q) => setQuantity(product.id, q)}
-        />
+        <QuantityStepper label={product.name} value={inBag} onChange={(q) => setQuantity(product.id, q)} />
       ) : (
-        <Button label="Add to bag" size="sm" onClick={() => addToCart(product)} />
+        <button
+          type="button"
+          className="cc-label cc-link min-h-11 cursor-pointer border-0 bg-transparent px-2 text-primary"
+          onClick={() => addToCart(product)}
+        >
+          Add to bag
+        </button>
       )}
     </VStack>
   );

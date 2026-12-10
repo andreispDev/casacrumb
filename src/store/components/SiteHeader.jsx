@@ -1,36 +1,36 @@
 import { useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import { TopNav, TopNavItem } from "@astryxdesign/core/TopNav";
 import { MobileNav } from "@astryxdesign/core/MobileNav";
 import { SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
-import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Heading } from "@astryxdesign/core/Heading";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { ShoppingBag, Menu, Search } from "lucide-react";
+import { ShoppingBag, Search } from "lucide-react";
 import { useStore } from "../StoreContext";
 import { FacebookIcon } from "../../components/BrandIcons";
 
 const NAV_LINKS = [
-  { label: "Shop all", href: "/shop" },
+  { label: "Shop", href: "/shop" },
   { label: "Classics", href: "/shop?category=Classic" },
   { label: "Specialty", href: "/shop?category=Specialty" },
   { label: "Journal", href: "/blog" },
-  { label: "Our story", href: "/#story" },
+  { label: "Story", href: "/#story" },
 ];
 
-function Logo({ name }) {
+export function Logo({ name, size = "md" }) {
+  const box = size === "lg" ? "size-40" : "size-16 md:size-20";
   return (
-    <Link to="/" className="text-cocoa no-underline">
-      <Heading
-        level={1}
-        color="inherit"
-        className="text-2xl whitespace-nowrap md:text-3xl"
-      >
-        {name}
-      </Heading>
+    <Link to="/" aria-label={`${name}, home`} className={`block shrink-0 overflow-hidden ${box}`}>
+      <img src="/logo.webp" alt="" className="cc-logo size-full scale-125 object-contain" />
     </Link>
+  );
+}
+
+function BagCount({ count }) {
+  // Re-mounting on each change replays the bump.
+  return (
+    <span key={count} className={count ? "cc-bump" : undefined}>
+      {count}
+    </span>
   );
 }
 
@@ -55,67 +55,65 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-body">
-      <span className="mx-auto block max-w-7xl px-4">
-        <TopNav
-          label="Main navigation"
-          heading={<Logo name={settings.store_name} />}
-          centerContent={
-            <span className="hidden gap-1 lg:flex">
-              {NAV_LINKS.map((l) => (
-                <TopNavItem
-                  key={l.href}
-                  label={l.label}
-                  href={l.href}
-                  isSelected={isActive(l.href)}
-                />
-              ))}
-            </span>
-          }
-          endContent={
-            <span className="flex items-center gap-1">
-              <span className="hidden sm:inline-flex">
-                <IconButton
-                  label="Search cookies"
-                  tooltip="Search"
-                  variant="ghost"
-                  icon={<Icon icon={Search} size="sm" />}
-                  onClick={() => setSearchOpen((o) => !o)}
-                />
-              </span>
-              {settings.facebook_page && (
-                <span className="hidden sm:inline-flex">
-                  <IconButton
-                    label="Casa Crumb on Facebook"
-                    tooltip="Follow us on Facebook"
-                    variant="ghost"
-                    icon={<Icon icon={FacebookIcon} size="sm" />}
-                    href={settings.facebook_page}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                </span>
-              )}
-              <span className="ml-1">
-                <Button
-                  label={count ? `Bag (${count})` : "Bag"}
-                  variant={count ? "primary" : "secondary"}
-                  icon={<Icon icon={ShoppingBag} size="sm" />}
-                  onClick={() => setCartOpen(true)}
-                />
-              </span>
-              <span className="lg:hidden">
-                <IconButton
-                  label="Open menu"
-                  variant="ghost"
-                  icon={<Icon icon={Menu} />}
-                  onClick={() => setMenuOpen(true)}
-                />
-              </span>
-            </span>
-          }
-        />
-      </span>
+    <header className="sticky top-0 z-40 bg-body">
+      <nav
+        aria-label="Main navigation"
+        className="mx-auto grid max-w-7xl grid-cols-3 items-center gap-4 px-4 py-2 text-primary"
+      >
+        <span className="flex items-center gap-5 whitespace-nowrap">
+          <button
+            type="button"
+            className="cc-label cc-link cursor-pointer border-0 bg-transparent p-0 text-primary lg:hidden"
+            aria-expanded={isMenuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            Menu
+          </button>
+          {NAV_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              to={l.href}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className="cc-label cc-link hidden text-primary no-underline lg:inline"
+            >
+              {l.label}
+            </Link>
+          ))}
+        </span>
+        <span className="flex justify-center">
+          <Logo name={settings.store_name} />
+        </span>
+        <span className="flex items-center justify-end gap-5 whitespace-nowrap">
+          <button
+            type="button"
+            className="cc-label cc-link hidden cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-primary sm:inline-flex"
+            aria-expanded={isSearchOpen}
+            onClick={() => setSearchOpen((o) => !o)}
+          >
+            <Icon icon={Search} size="xsm" color="inherit" />
+            Search
+          </button>
+          {settings.facebook_page && (
+            <a
+              href={settings.facebook_page}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cc-label cc-link hidden text-primary no-underline md:inline"
+            >
+              Facebook
+            </a>
+          )}
+          <button
+            type="button"
+            className="cc-label cc-link inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-primary"
+            onClick={() => setCartOpen(true)}
+          >
+            <Icon icon={ShoppingBag} size="xsm" color="inherit" />
+            Bag <BagCount count={count} />
+          </button>
+        </span>
+      </nav>
+      <hr className="m-0 border-0 border-t border-border" />
 
       {isSearchOpen && (
         <span className="block border-t border-border">
@@ -143,7 +141,7 @@ export function SiteHeader() {
         isOpen={isMenuOpen}
         onOpenChange={setMenuOpen}
         label="Menu"
-        header={<Heading level={2}>{settings.store_name}</Heading>}
+        header={<Logo name={settings.store_name} />}
       >
         <SideNavSection title="Shop">
           <SideNavItem

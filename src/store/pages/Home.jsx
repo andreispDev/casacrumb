@@ -7,7 +7,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
-import { ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import { listProducts } from "../../lib/api/products";
 import { listPosts } from "../../lib/api/blog";
 import { subscribe } from "../../lib/api/subscribers";
@@ -20,6 +20,9 @@ import { ProductCard } from "../components/ProductCard";
 import { Newsletter } from "../components/Newsletter";
 import { BakeSeal } from "../components/BakeSeal";
 import { useStore } from "../StoreContext";
+import { CookieDoodle } from "../components/CookieDoodle";
+import { peso } from "../../lib/format";
+import { lowestFee } from "../../lib/zones";
 
 const REVIEWS = [
   {
@@ -43,42 +46,69 @@ function Hero({ products }) {
   const lead = (products || []).find((p) => p.is_featured) || (products || [])[0];
   const delivery = earliestDelivery(settings);
   return (
-    <section className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pt-8 md:grid-cols-12 md:pt-14">
-      <span className="cc-enter relative order-first block md:order-last md:col-span-6 md:col-start-7">
+    <section className="relative mx-auto grid w-full max-w-7xl items-center gap-10 overflow-x-clip px-4 py-10 md:grid-cols-12 md:gap-6 md:py-16">
+      <span className="cc-enter block text-center md:col-span-4 md:text-left">
+        <VStack gap={5} align="center">
+          <span className="cc-label text-caramel-deep">Artisan bakes from Lipa City</span>
+          <h1 className="cc-hero-title cc-serif m-0 text-center text-primary">
+            Worth the crumbs on your keyboard.
+          </h1>
+          <span className="block max-w-xs text-center">
+            <Text color="secondary">
+              Small-batch cookies, baked the day before they reach you, delivered anywhere in Batangas.
+            </Text>
+          </span>
+        </VStack>
+      </span>
+
+      <span className="cc-enter cc-delay-1 relative order-first block md:order-none md:col-span-4">
         {lead ? (
-          <img
-            src={lead.image_url}
-            alt={`${lead.name} cookie on a plate`}
-            className="aspect-[4/5] w-full rounded bg-cream object-cover md:aspect-square"
-          />
+          <Link to={`/product/${lead.slug}`} aria-label={lead.name} className="group block overflow-hidden rounded">
+            <img
+              src={lead.image_url}
+              alt={`${lead.name} cookie on a plate`}
+              className="cc-zoom cc-logo aspect-[4/5] w-full object-cover group-hover:scale-103"
+            />
+          </Link>
         ) : (
           <Skeleton height={480} />
         )}
-        <span className="absolute -right-2 -top-4 md:-right-6 md:-top-6">
-          <BakeSeal size="lg" />
-        </span>
+        <CookieDoodle tilt={1} size={44} className="absolute -left-6 top-8 hidden md:block" />
+        <CookieDoodle tilt={2} size={30} className="absolute -right-4 bottom-16" />
+        <CookieDoodle tilt={3} size={24} className="absolute -bottom-4 left-10" />
       </span>
-      <span className="block md:col-span-6">
-        <VStack gap={5} align="start">
-          <h1 className="cc-hero-title m-0 text-cocoa">Worth the crumbs on your keyboard.</h1>
-          <span className="block max-w-md">
-            <Text type="large" color="secondary">
-              Small-batch cookies from our kitchen in Lipa City, baked the day before they reach you.
-              Order today for {weekdayName(delivery)} delivery, anywhere in Batangas.
-            </Text>
+
+      <span className="cc-enter cc-delay-2 block md:col-span-3 md:col-start-10">
+        <VStack gap={4} align="center">
+          <BakeSeal />
+          <span className="cc-serif text-center text-2xl">
+            Order today for {weekdayName(delivery)}
           </span>
-          <HStack gap={3} wrap="wrap">
-            <Button label="Shop cookies" variant="primary" size="lg" href="/shop" />
-            <Button
-              label="Order on Messenger"
-              size="lg"
-              icon={<Icon icon={MessengerIcon} size="sm" />}
-              href={messengerLink(settings.messenger_username, "Hi Casa Crumb! I'd like to order.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track("messenger_click")}
-            />
-          </HStack>
+          <hr className="m-0 w-full border-0 border-t border-border" />
+          <ul className="m-0 flex w-full list-none flex-col gap-2 p-0">
+            {[
+              "Boxes from 6 cookies",
+              "Baked the day before",
+              `Delivery from ${peso(lowestFee(settings))}`,
+            ].map((t) => (
+              <li key={t} className="cc-label flex items-center gap-2 text-primary">
+                <Icon icon={Check} size="xsm" color="inherit" />
+                {t}
+              </li>
+            ))}
+          </ul>
+          <hr className="m-0 w-full border-0 border-t border-border" />
+          <Button label="Shop cookies" variant="primary" size="lg" width="100%" href="/shop" />
+          <a
+            className="cc-label cc-link inline-flex min-h-11 items-center gap-2 text-primary no-underline"
+            href={messengerLink(settings.messenger_username, "Hi Casa Crumb! I'd like to order.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => track("messenger_click")}
+          >
+            <Icon icon={MessengerIcon} size="xsm" color="inherit" />
+            Order on Messenger
+          </a>
         </VStack>
       </span>
     </section>
@@ -102,7 +132,7 @@ function Batch({ products }) {
             </Text>
           </Link>
         </HStack>
-        <Grid columns={{ minWidth: 160, max: 4 }} gap={5}>
+        <Grid columns={{ minWidth: 150, max: 4 }} gap={6}>
           {products === null
             ? [0, 1, 2, 3].map((i) => <Skeleton key={i} height={360} />)
             : rows.map((p) => <ProductCard key={p.id} product={p} />)}

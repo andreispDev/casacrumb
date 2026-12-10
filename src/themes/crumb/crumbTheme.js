@@ -3,10 +3,11 @@ import { themePalette } from "@astryxdesign/core/palette";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 
 /**
- * Casa Crumb "Box & Seal" theme: cocoa on a warm off-white page, cream photo
- * grounds, caramel as an accent only (it fails text contrast at body sizes),
- * Young Serif headings with Figtree for everything else. Light only: the
- * cookies are photographed on light plates and read best on a light page.
+ * Casa Crumb theme: an airy bakery page. Cocoa on a warm off-white page,
+ * cream photo grounds, caramel as an accent only (it fails text contrast at
+ * body sizes). Newsreader, a light high-contrast serif, for names, prices and
+ * headings; Figtree for UI and the small tracked-caps labels that echo the
+ * "Artisan bakes" line in the logo. Light only.
  */
 export const crumbTheme = defineTheme({
   name: "crumb",
@@ -17,7 +18,7 @@ export const crumbTheme = defineTheme({
   }),
   typography: {
     heading: {
-      family: "Young Serif",
+      family: "Newsreader",
       fallbacks: "Georgia, 'Times New Roman', serif",
     },
     body: {
@@ -42,6 +43,14 @@ export const crumbTheme = defineTheme({
     "--radius-element": "8px",
     "--radius-container": "8px",
     "--radius-page": "12px",
+    // A light serif reads best at regular weight and lighter.
+    "--text-heading-1-weight": "400",
+    "--text-heading-2-weight": "400",
+    "--text-heading-3-weight": "400",
+    "--text-heading-4-weight": "500",
+    "--text-display-1-weight": "300",
+    "--text-display-2-weight": "300",
+    "--text-display-3-weight": "300",
   },
   localTokens: {
     "--color-brand-cocoa": "#493126",

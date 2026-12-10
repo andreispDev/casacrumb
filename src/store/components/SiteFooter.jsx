@@ -1,10 +1,10 @@
-import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { useStore } from "../StoreContext";
+import { Logo } from "./SiteHeader";
 
 export function SiteFooter({ socialLinks }) {
   const { settings } = useStore();
@@ -36,9 +36,7 @@ export function SiteFooter({ socialLinks }) {
         <VStack gap={8}>
           <Grid columns={{ minWidth: 220 }} gap={8}>
             <VStack gap={3}>
-              <Heading level={2} type="display-3" weight="bold">
-                {settings.store_name}
-              </Heading>
+              <Logo name={settings.store_name} size="lg" />
               <Text color="secondary">{settings.tagline}</Text>
               {socialLinks}
             </VStack>

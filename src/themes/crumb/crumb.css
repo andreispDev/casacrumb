@@ -110,16 +110,16 @@
     --_scaled-font-size-5xl: calc(2.625rem * var(--_dynamic-type-large-title, 1));
     --font-size-5xl: var(--_scaled-font-size-5xl);
     --text-heading-1-size: var(--font-size-2xl);
-    --text-heading-1-weight: var(--font-weight-semibold);
+    --text-heading-1-weight: 400;
     --text-heading-1-leading: 1.3333;
     --text-heading-2-size: var(--font-size-xl);
-    --text-heading-2-weight: var(--font-weight-semibold);
+    --text-heading-2-weight: 400;
     --text-heading-2-leading: 1.4;
     --text-heading-3-size: var(--font-size-lg);
-    --text-heading-3-weight: var(--font-weight-bold);
+    --text-heading-3-weight: 400;
     --text-heading-3-leading: 1.4118;
     --text-heading-4-size: var(--font-size-base);
-    --text-heading-4-weight: var(--font-weight-bold);
+    --text-heading-4-weight: 500;
     --text-heading-4-leading: 1.4286;
     --text-heading-5-size: var(--font-size-sm);
     --text-heading-5-weight: var(--font-weight-semibold);
@@ -143,13 +143,13 @@
     --text-supporting-weight: var(--font-weight-normal);
     --text-supporting-leading: 1.6667;
     --text-display-1-size: var(--font-size-5xl);
-    --text-display-1-weight: var(--font-weight-normal);
+    --text-display-1-weight: 300;
     --text-display-1-leading: 1.2381;
     --text-display-2-size: var(--font-size-4xl);
-    --text-display-2-weight: var(--font-weight-normal);
+    --text-display-2-weight: 300;
     --text-display-2-leading: 1.2571;
     --text-display-3-size: var(--font-size-3xl);
-    --text-display-3-weight: var(--font-weight-normal);
+    --text-display-3-weight: 300;
     --text-display-3-leading: 1.3793;
     --duration-fast-min: 95ms;
     --duration-fast: 125ms;
@@ -171,7 +171,7 @@
     --_astryx-pre-tempo-duration-slow-max: 935ms;
     --_astryx-motion-tempo: 1;
     --font-family-body: Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-family-heading: "Young Serif", Georgia, 'Times New Roman', serif;
+    --font-family-heading: Newsreader, Georgia, 'Times New Roman', serif;
     --font-family-code: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --color-syntax-keyword: light-dark(#6b187c, #efa8ff);
     --color-syntax-string: light-dark(#0b5615, #a4d6a3);
@@ -1647,7 +1647,7 @@
     --text-display-3-weight: var(--font-weight-normal);
     --text-display-3-leading: 1.4667;
     --font-family-body: Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-family-heading: "Young Serif", Georgia, 'Times New Roman', serif;
+    --font-family-heading: Newsreader, Georgia, 'Times New Roman', serif;
     --font-family-code: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
   }

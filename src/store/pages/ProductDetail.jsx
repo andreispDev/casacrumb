@@ -6,11 +6,10 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
-import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
-import { Clock, Gift, ShoppingBag, Truck } from "lucide-react";
+import { Check } from "lucide-react";
 import { getProduct, listProducts } from "../../lib/api/products";
 import { peso } from "../../lib/format";
 import { ProductCard } from "../components/ProductCard";
@@ -20,13 +19,7 @@ import { MessengerIcon } from "../../components/BrandIcons";
 import { messengerLink } from "../../lib/facebook";
 import { track } from "../../lib/api/analytics";
 import { bakeDayFor, earliestDelivery, longDate, weekdayName } from "../../lib/schedule";
-import { BakeSeal } from "../components/BakeSeal";
-
-const PERKS = [
-  { icon: Clock, label: "Baked to order, the day before delivery" },
-  { icon: Truck, label: "Delivered anywhere in Batangas" },
-  { icon: Gift, label: "Hand-wrapped, ready to gift" },
-];
+import { CookieDoodle } from "../components/CookieDoodle";
 
 /** Remount per slug so state resets when moving between products. */
 export default function ProductDetailRoute() {
@@ -81,47 +74,74 @@ function ProductDetail({ slug }) {
           <BreadcrumbItem isCurrent>{product?.name || "…"}</BreadcrumbItem>
         </Breadcrumbs>
 
-        <section className="grid items-start gap-10 md:grid-cols-12">
+        <section className="grid items-center gap-10 overflow-x-clip md:grid-cols-12 md:gap-6">
           {product ? (
-            <span className="relative block md:col-span-7">
-              <img
-                src={product.image_url}
-                alt={`${product.name} cookie on a plate`}
-                className="aspect-[4/5] w-full rounded bg-cream object-cover md:aspect-square"
-              />
-              <span className="absolute right-3 top-3">
-                <BakeSeal />
-              </span>
-            </span>
-          ) : (
-            <span className="block md:col-span-7">
-              <Skeleton height={480} />
-            </span>
-          )}
-
-          {product ? (
-            <span className="block md:col-span-5">
-              <VStack gap={5}>
-                <VStack gap={2}>
-                  <Text color="secondary">{product.category}</Text>
-                  <Heading level={1} type="display-1">
+            <>
+              <span className="cc-enter block text-center md:col-span-3">
+                <VStack gap={5} align="center">
+                  <span className="cc-label text-caramel-deep">{product.tag || product.category}</span>
+                  <Heading level={1} type="display-2" justify="center">
                     {product.name}
                   </Heading>
-                </VStack>
-                <HStack gap={3} align="baseline">
-                  <Heading level={2} type="display-3">
-                    {peso(product.price)}
-                  </Heading>
-                  {product.compare_at_price > product.price && (
-                    <Text type="large" color="secondary" hasStrikethrough>
-                      {peso(product.compare_at_price)}
+                  <VStack gap={2} align="center">
+                    <span className="cc-label">Description</span>
+                    <Text color="secondary" justify="center">
+                      {product.description}
                     </Text>
-                  )}
-                </HStack>
-                <Text type="large" color="secondary">
-                  {product.description}
-                </Text>
-                <HStack gap={3} align="end" wrap="wrap">
+                  </VStack>
+                  <a
+                    className="cc-label cc-link inline-flex min-h-11 items-center gap-2 text-primary no-underline"
+                    href={messengerLink(
+                      settings.messenger_username,
+                      `Hi Casa Crumb! I have a question about ${product.name}.`,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track("messenger_click", { product_id: product.id })}
+                  >
+                    <Icon icon={MessengerIcon} size="xsm" color="inherit" />
+                    Ask on Messenger
+                  </a>
+                </VStack>
+              </span>
+
+              <span className="cc-enter cc-delay-1 relative order-first block md:order-none md:col-span-6">
+                <img
+                  src={product.image_url}
+                  alt={`${product.name} cookie on a plate`}
+                  className="cc-logo aspect-[4/5] w-full rounded object-cover md:aspect-square"
+                />
+                <CookieDoodle tilt={2} size={34} className="absolute -right-3 top-10" />
+                <CookieDoodle tilt={3} size={26} className="absolute bottom-12 -left-3 hidden md:block" />
+                <CookieDoodle tilt={4} size={20} className="absolute -bottom-3 right-1/4" />
+              </span>
+
+              <span className="cc-enter cc-delay-2 block md:col-span-3">
+                <VStack gap={4} align="center">
+                  <HStack gap={2} align="baseline" justify="center">
+                    {product.compare_at_price > product.price && (
+                      <Text color="secondary" hasStrikethrough>
+                        {peso(product.compare_at_price)}
+                      </Text>
+                    )}
+                    <span className="cc-serif text-4xl tabular-nums">{peso(product.price)}</span>
+                  </HStack>
+                  <hr className="m-0 w-full border-0 border-t border-border" />
+                  <span className="cc-label">Baked to order</span>
+                  <ul className="m-0 flex w-full list-none flex-col gap-2 p-0">
+                    {[
+                      `Baked ${weekdayName(bakeDayFor(delivery))}`,
+                      `Earliest delivery ${weekdayName(delivery)}`,
+                      "Anywhere in Batangas",
+                      "Hand-wrapped to gift",
+                    ].map((t) => (
+                      <li key={t} className="cc-label flex items-center gap-2 text-primary">
+                        <Icon icon={Check} size="xsm" color="inherit" />
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                  <hr className="m-0 w-full border-0 border-t border-border" />
                   <NumberInput
                     label="Quantity"
                     value={qty}
@@ -130,60 +150,34 @@ function ProductDetail({ slug }) {
                     max={99}
                     isIntegerOnly
                     hasNumberSteppers
-                    width={140}
+                    width="100%"
                   />
                   <Button
                     label={`Add to bag, ${peso(product.price * qty)}`}
                     variant="primary"
                     size="lg"
-                    icon={<Icon icon={ShoppingBag} size="sm" />}
+                    width="100%"
                     onClick={addAndOpen}
                   />
-                </HStack>
-                <Text color="secondary">
-                  Order today and we bake it on {weekdayName(bakeDayFor(delivery))} for delivery on{" "}
-                  {longDate(delivery)} at the earliest.
-                </Text>
-                <Divider />
-                <VStack gap={3}>
-                  {PERKS.map((perk) => (
-                    <HStack key={perk.label} gap={2} align="center">
-                      <Icon icon={perk.icon} size="sm" color="accent" />
-                      <Text color="secondary">{perk.label}</Text>
-                    </HStack>
-                  ))}
+                  <Text type="supporting" color="secondary" justify="center">
+                    Delivery on {longDate(delivery)} at the earliest.
+                  </Text>
                 </VStack>
-                <Button
-                  label="Ask about this cookie on Messenger"
-                  variant="ghost"
-                  icon={<Icon icon={MessengerIcon} size="sm" />}
-                  href={messengerLink(
-                    settings.messenger_username,
-                    `Hi Casa Crumb! I have a question about ${product.name}.`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => track("messenger_click", { product_id: product.id })}
-                />
-              </VStack>
-            </span>
+              </span>
+            </>
           ) : (
-            <span className="block md:col-span-5">
-              <VStack gap={4}>
-                <Skeleton height={48} />
-                <Skeleton height={24} width="40%" />
-                <Skeleton height={120} />
-              </VStack>
+            <span className="block md:col-span-12">
+              <Skeleton height={480} />
             </span>
           )}
         </section>
 
         {related.length > 0 && (
           <VStack gap={5}>
-            <Heading level={2} type="display-2">
+            <Heading level={2} type="display-2" justify="center">
               You might also love
             </Heading>
-            <Grid columns={{ minWidth: 160, max: 4 }} gap={5}>
+            <Grid columns={{ minWidth: 150, max: 4 }} gap={6}>
               {related.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

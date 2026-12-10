@@ -127,7 +127,7 @@ export default function Shop() {
         )}
 
         {products === null ? (
-          <Grid columns={{ minWidth: 160, max: 4 }} gap={6}>
+          <Grid columns={{ minWidth: 150, max: 4 }} gap={6}>
             {[0, 1, 2, 3].map((i) => (
               <Skeleton key={i} height={420} />
             ))}
@@ -147,7 +147,7 @@ export default function Shop() {
             }
           />
         ) : (
-          <Grid columns={{ minWidth: 160, max: 4 }} gap={6}>
+          <Grid columns={{ minWidth: 150, max: 4 }} gap={6}>
             {visible.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

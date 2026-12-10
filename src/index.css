@@ -65,3 +65,113 @@ body {
 .cc-prose p {
   margin-block: 0 1em;
 }
+
+/* ── Airy bakery layer ──────────────────────────────────────────────────── */
+
+/* Small tracked capitals for labels and quiet actions, like the logo's
+   "Artisan bakes" line. Only for short UI words, never for sentences. */
+.cc-label {
+  font-family: var(--font-family-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* The logo is black line art on white: multiply drops the white into the page. */
+.cc-logo {
+  mix-blend-mode: multiply;
+}
+
+/* A text link or button whose underline draws in from the left on hover. */
+.cc-link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  padding-bottom: 2px;
+  transition: background-size 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cc-link:hover,
+.cc-link:focus-visible,
+.cc-link[aria-current="page"] {
+  background-size: 100% 1px;
+}
+
+/* Buttons press in when clicked. */
+button,
+a[role="button"] {
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+button:not(:disabled):active,
+a[role="button"]:active {
+  transform: scale(0.97);
+}
+
+/* Photos zoom a little inside their frame. */
+.cc-zoom {
+  transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Light display serif for the hero and prices. */
+.cc-hero-title {
+  font-weight: 300;
+  font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+.cc-serif {
+  font-family: var(--font-family-heading);
+  font-weight: 300;
+}
+
+/* Hero entrance, staggered by --d. */
+.cc-enter {
+  animation-delay: var(--d, 0s);
+}
+
+/* Crumbs fall into place once on load, like the marks above the mascot. */
+@keyframes cc-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(calc(var(--r, 0deg) - 40deg)) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--r, 0deg)) scale(1);
+  }
+}
+.cc-crumb {
+  transform: rotate(var(--r, 0deg));
+  animation: cc-drop 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: var(--d, 0.3s);
+}
+
+/* The bag count bumps when it changes. */
+@keyframes cc-bump {
+  40% {
+    transform: scale(1.25);
+  }
+}
+.cc-bump {
+  display: inline-block;
+  animation: cc-bump 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-crumb,
+  .cc-bump {
+    animation: none;
+  }
+  .cc-link,
+  .cc-zoom,
+  button,
+  a[role="button"] {
+    transition: none;
+  }
+}
+.cc-crumb-1 { --r: -14deg; --d: 0.35s; }
+.cc-crumb-2 { --r: 18deg; --d: 0.5s; }
+.cc-crumb-3 { --r: -32deg; --d: 0.65s; }
+.cc-crumb-4 { --r: 8deg; --d: 0.8s; }
+.cc-delay-1 { --d: 0.08s; }
+.cc-delay-2 { --d: 0.16s; }
+.cc-delay-3 { --d: 0.24s; }
