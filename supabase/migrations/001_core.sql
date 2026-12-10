@@ -12,7 +12,7 @@ create table if not exists public.admins (
 alter table public.admins enable row level security;
 
 create or replace function public.is_admin()
-returns boolean
+returns booleans
 language sql
 stable
 security definer

@@ -12,15 +12,21 @@ export function MessengerButton() {
   const { pathname } = useLocation();
   if (!settings.messenger_username) return null;
   // On phones the product page has its own sticky buy bar at the bottom.
-  const hideOnPhone = pathname.startsWith("/product/") || pathname === "/checkout";
+  const hideOnPhone =
+    pathname.startsWith("/product/") || pathname === "/checkout";
   return (
-    <span className={`fixed bottom-5 right-5 z-30 ${hideOnPhone ? "hidden md:block" : ""}`}>
+    <span
+      className={`fixed bottom-5 right-5 z-30 ${hideOnPhone ? "hidden md:block" : ""}`}
+    >
       <Button
         label="Message us"
         variant="primary"
         elevation="high"
         icon={<Icon icon={MessengerIcon} size="sm" />}
-        href={messengerLink(settings.messenger_username, "Hi Casa Crumb! I have a question.")}
+        href={messengerLink(
+          settings.messenger_username,
+          "Hi Casa Crumb! I have a question.",
+        )}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => track("messenger_click")}

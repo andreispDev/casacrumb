@@ -14,14 +14,26 @@ import { track } from "../../lib/api/analytics";
 export function SocialLinks({ size = "md" }) {
   const { settings } = useStore();
   const links = [
-    settings.facebook_page && { label: "Facebook", href: settings.facebook_page, icon: FacebookIcon },
+    settings.facebook_page && {
+      label: "Facebook",
+      href: settings.facebook_page,
+      icon: FacebookIcon,
+    },
     settings.messenger_username && {
       label: "Message us on Messenger",
       href: messengerLink(settings.messenger_username),
       icon: MessengerIcon,
     },
-    settings.instagram && { label: "Instagram", href: settings.instagram, icon: InstagramIcon },
-    settings.tiktok && { label: "TikTok", href: settings.tiktok, icon: TikTokIcon },
+    settings.instagram && {
+      label: "Instagram",
+      href: settings.instagram,
+      icon: InstagramIcon,
+    },
+    settings.tiktok && {
+      label: "TikTok",
+      href: settings.tiktok,
+      icon: TikTokIcon,
+    },
   ].filter(Boolean);
 
   return (

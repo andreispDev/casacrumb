@@ -9,7 +9,10 @@ import { shortDate } from "../../lib/format";
 export function PostCard({ post }) {
   return (
     <Card padding={0} elevation="low">
-      <Link to={`/blog/${post.slug}`} className="group block text-primary no-underline">
+      <Link
+        to={`/blog/${post.slug}`}
+        className="group block text-primary no-underline"
+      >
         <VStack>
           {post.cover_url && (
             <span className="block overflow-hidden rounded-t-lg bg-muted">
@@ -23,7 +26,8 @@ export function PostCard({ post }) {
           )}
           <VStack gap={2} padding={5}>
             <Text type="supporting" color="secondary">
-              {shortDate(post.published_at || post.created_at)} · {readingTime(post.content)} min read
+              {shortDate(post.published_at || post.created_at)} ·{" "}
+              {readingTime(post.content)} min read
             </Text>
             <Heading level={3}>{post.title}</Heading>
             <Text color="secondary" maxLines={3}>

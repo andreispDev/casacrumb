@@ -35,7 +35,13 @@ export function CartDrawer({ footerActions }) {
   const remainingForFree = Number(settings.free_delivery_min) - subtotal;
 
   return (
-    <Drawer isOpen={isCartOpen} onOpenChange={setCartOpen} label="Your bag" width={420} padding={5}>
+    <Drawer
+      isOpen={isCartOpen}
+      onOpenChange={setCartOpen}
+      label="Your bag"
+      width={420}
+      padding={5}
+    >
       <VStack gap={5} height="100%">
         <HStack justify="between" align="center">
           <Heading level={2}>Your bag</Heading>
@@ -79,7 +85,9 @@ export function CartDrawer({ footerActions }) {
                         label="Decrease quantity"
                         size="sm"
                         icon={<Icon icon={Minus} size="sm" />}
-                        onClick={() => setQuantity(item.product_id, item.quantity - 1)}
+                        onClick={() =>
+                          setQuantity(item.product_id, item.quantity - 1)
+                        }
                       />
                       <Text hasTabularNumbers weight="medium">
                         {` ${item.quantity} `}
@@ -88,7 +96,9 @@ export function CartDrawer({ footerActions }) {
                         label="Increase quantity"
                         size="sm"
                         icon={<Icon icon={Plus} size="sm" />}
-                        onClick={() => setQuantity(item.product_id, item.quantity + 1)}
+                        onClick={() =>
+                          setQuantity(item.product_id, item.quantity + 1)
+                        }
                       />
                     </HStack>
                   </VStack>
@@ -113,7 +123,8 @@ export function CartDrawer({ footerActions }) {
               {cookiesShort > 0 && (
                 <VStack gap={1}>
                   <Text weight="medium">
-                    Add {cookiesShort} more {cookiesShort === 1 ? "cookie" : "cookies"} to check out
+                    Add {cookiesShort} more{" "}
+                    {cookiesShort === 1 ? "cookie" : "cookies"} to check out
                   </Text>
                   <ProgressBar
                     label={`${count} of ${minCookies} cookies`}
@@ -122,7 +133,8 @@ export function CartDrawer({ footerActions }) {
                     isLabelHidden
                   />
                   <Text type="supporting" color="secondary">
-                    Our smallest box holds {minCookies}. Mix any flavours you like.
+                    Our smallest box holds {minCookies}. Mix any flavours you
+                    like.
                   </Text>
                 </VStack>
               )}
@@ -144,7 +156,9 @@ export function CartDrawer({ footerActions }) {
                 </HStack>
               )}
               <HStack justify="between">
-                <Text color="secondary">{delivery.zone ? `Delivery to ${town}` : "Delivery"}</Text>
+                <Text color="secondary">
+                  {delivery.zone ? `Delivery to ${town}` : "Delivery"}
+                </Text>
                 <Text hasTabularNumbers>
                   {delivery.fee == null
                     ? `From ${peso(lowestFee(settings))}`

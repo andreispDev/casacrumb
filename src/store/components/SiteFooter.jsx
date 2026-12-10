@@ -5,6 +5,8 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { useStore } from "../StoreContext";
 import { Logo } from "./SiteHeader";
+import { Newsletter } from "./Newsletter";
+import { subscribe } from "../../lib/api/subscribers";
 
 export function SiteFooter({ socialLinks }) {
   const { settings } = useStore();
@@ -33,22 +35,31 @@ export function SiteFooter({ socialLinks }) {
       title: "Visit",
       links: [
         { label: settings.address, href: "/#story" },
-        { label: settings.contact_email, href: `mailto:${settings.contact_email}` },
-        { label: settings.contact_phone, href: `tel:${settings.contact_phone.replace(/\s/g, "")}` },
+        {
+          label: settings.contact_email,
+          href: `mailto:${settings.contact_email}`,
+        },
+        {
+          label: settings.contact_phone,
+          href: `tel:${settings.contact_phone.replace(/\s/g, "")}`,
+        },
       ],
     },
   ];
 
   return (
-    <footer className="mt-24 border-t border-border">
-      <span className="mx-auto block max-w-7xl px-4 py-14">
+    <footer className="mx-auto mt-24 w-full max-w-7xl px-4 pb-4">
+      <span className="relative block overflow-hidden rounded-4xl bg-cream/60 px-6 py-12 sm:px-10 lg:px-14">
         <VStack gap={8}>
-          <Grid columns={{ minWidth: 220 }} gap={8}>
+          <section className="grid items-end gap-8 border-b border-dashed border-cocoa/30 pb-10 md:grid-cols-2">
             <VStack gap={3}>
               <Logo name={settings.store_name} size="lg" />
               <Text color="secondary">{settings.tagline}</Text>
               {socialLinks}
             </VStack>
+            <Newsletter onSubscribe={subscribe} isCompact />
+          </section>
+          <Grid columns={{ minWidth: 180 }} gap={8}>
             {cols.map((col) => (
               <VStack key={col.title} gap={3}>
                 <Text type="label" weight="semibold">

@@ -9,7 +9,12 @@ import { bakeDayFor, earliestDelivery, weekdayName } from "../../lib/schedule";
 export function BakeSeal({ deliveryDate, size = "md", className = "" }) {
   const { settings } = useStore();
   const bake = bakeDayFor(deliveryDate || earliestDelivery(settings));
-  const dims = size === "lg" ? "size-28 text-lg" : size === "sm" ? "size-16 text-xs" : "size-22 text-sm";
+  const dims =
+    size === "lg"
+      ? "size-28 text-lg"
+      : size === "sm"
+        ? "size-16 text-xs"
+        : "size-22 text-sm";
   return (
     <span
       className={`cc-seal flex shrink-0 -rotate-6 flex-col items-center justify-center rounded-full bg-cocoa text-center text-cream ${dims} ${className}`}

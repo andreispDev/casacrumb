@@ -59,7 +59,9 @@ export function GcashPayment({ receipt, settings }) {
     <VStack gap={4} width="100%">
       <VStack gap={1} align="center">
         <span className="cc-label text-caramel-deep">Pay with GCash</span>
-        <span className="cc-serif text-4xl tabular-nums">{peso(receipt.total)}</span>
+        <span className="cc-serif text-4xl tabular-nums">
+          {peso(receipt.total)}
+        </span>
       </VStack>
       {settings.gcash_number ? (
         <VStack gap={1} align="center">
@@ -75,8 +77,8 @@ export function GcashPayment({ receipt, settings }) {
       )}
       {receipt.pay_by && (
         <Text type="supporting" color="secondary" justify="center">
-          Please pay by {dateTime(receipt.pay_by)}. Unpaid orders are cancelled after that so the
-          bake slot can go to someone else.
+          Please pay by {dateTime(receipt.pay_by)}. Unpaid orders are cancelled
+          after that so the bake slot can go to someone else.
         </Text>
       )}
       <form onSubmit={send} noValidate>
@@ -91,7 +93,13 @@ export function GcashPayment({ receipt, settings }) {
             width="100%"
             status={error ? { type: "error", message: error } : undefined}
           />
-          <Button type="submit" label="Send reference" variant="primary" width="100%" isLoading={isSending} />
+          <Button
+            type="submit"
+            label="Send reference"
+            variant="primary"
+            width="100%"
+            isLoading={isSending}
+          />
         </VStack>
       </form>
     </VStack>

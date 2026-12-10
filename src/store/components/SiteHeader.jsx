@@ -19,8 +19,16 @@ const NAV_LINKS = [
 export function Logo({ name, size = "md" }) {
   const box = size === "lg" ? "size-40" : "size-16 md:size-20";
   return (
-    <Link to="/" aria-label={`${name}, home`} className={`block shrink-0 overflow-hidden ${box}`}>
-      <img src="/logo.webp" alt="" className="cc-logo size-full scale-125 object-contain" />
+    <Link
+      to="/"
+      aria-label={`${name}, home`}
+      className={`block shrink-0 overflow-hidden ${box}`}
+    >
+      <img
+        src="/logo.webp"
+        alt=""
+        className="cc-logo size-full scale-125 object-contain"
+      />
     </Link>
   );
 }

@@ -6,7 +6,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 
 /** Email sign-up. `onSubscribe(email)` saves it; without one it only confirms. */
-export function Newsletter({ onSubscribe }) {
+export function Newsletter({ onSubscribe, isCompact = false }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState("idle"); // idle | saving | done | error
   const [message, setMessage] = useState("");
@@ -30,6 +30,52 @@ export function Newsletter({ onSubscribe }) {
     }
   };
 
+  const form = (
+    <form onSubmit={submit} className="w-full max-w-md">
+      <HStack gap={2} align="start">
+        <TextInput
+          label="Email address"
+          isLabelHidden
+          type="email"
+          placeholder="you@email.com"
+          value={email}
+          onChange={setEmail}
+          width="100%"
+          size="lg"
+          status={state === "error" ? { type: "error", message } : undefined}
+        />
+        <span className="shrink-0">
+          <Button
+            type="submit"
+            label="Subscribe"
+            size="lg"
+            variant="primary"
+            isLoading={state === "saving"}
+          />
+        </span>
+      </HStack>
+    </form>
+  );
+
+  if (isCompact) {
+    return (
+      <VStack gap={3}>
+        <Heading level={2} type="display-3">
+          Be first to the next batch
+        </Heading>
+        <Text color="secondary">
+          New flavours and seasonal drops. No spam, just cookies.
+        </Text>
+        {form}
+        {state === "done" && (
+          <Text color="accent" weight="medium">
+            {message}
+          </Text>
+        )}
+      </VStack>
+    );
+  }
+
   return (
     <section className="mx-auto w-full max-w-7xl px-4">
       <span className="block border-y border-border py-14">
@@ -38,7 +84,8 @@ export function Newsletter({ onSubscribe }) {
             Be first to the next batch
           </Heading>
           <Text type="large" color="secondary" justify="center">
-            New flavors, seasonal drops and members-only offers — no spam, just cookies.
+            New flavors, seasonal drops and members-only offers — no spam, just
+            cookies.
           </Text>
           <form onSubmit={submit} className="w-full max-w-md">
             <HStack gap={2} align="end">
@@ -51,7 +98,9 @@ export function Newsletter({ onSubscribe }) {
                 onChange={setEmail}
                 width="100%"
                 size="lg"
-                status={state === "error" ? { type: "error", message } : undefined}
+                status={
+                  state === "error" ? { type: "error", message } : undefined
+                }
               />
               <span className="shrink-0">
                 <Button

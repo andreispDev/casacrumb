@@ -75,7 +75,13 @@ export function DiscountField() {
         status={error ? { type: "error", message: error } : undefined}
       />
       <span className="shrink-0">
-        <Button type="button" label="Apply" onClick={apply} isLoading={isChecking} isDisabled={!code.trim()} />
+        <Button
+          type="button"
+          label="Apply"
+          onClick={apply}
+          isLoading={isChecking}
+          isDisabled={!code.trim()}
+        />
       </span>
     </HStack>
   );
