@@ -8,9 +8,8 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Heading } from "@astryxdesign/core/Heading";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { ShoppingBag, Menu, Moon, Sun, Search, Cookie } from "lucide-react";
+import { ShoppingBag, Menu, Search } from "lucide-react";
 import { useStore } from "../StoreContext";
-import { useColorMode } from "../../lib/colorMode";
 import { FacebookIcon } from "../../components/BrandIcons";
 
 const NAV_LINKS = [
@@ -23,11 +22,12 @@ const NAV_LINKS = [
 
 function Logo({ name }) {
   return (
-    <Link to="/" className="flex items-center gap-2 text-primary no-underline">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-accent-bg text-on-accent">
-        <Icon icon={Cookie} size="sm" color="inherit" />
-      </span>
-      <Heading level={1} type="display-3" weight="bold">
+    <Link to="/" className="text-cocoa no-underline">
+      <Heading
+        level={1}
+        color="inherit"
+        className="text-2xl whitespace-nowrap md:text-3xl"
+      >
         {name}
       </Heading>
     </Link>
@@ -36,7 +36,6 @@ function Logo({ name }) {
 
 export function SiteHeader() {
   const { count, setCartOpen, settings } = useStore();
-  const { mode, toggle } = useColorMode();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -45,7 +44,8 @@ export function SiteHeader() {
 
   const here = pathname + search;
   const isActive = (href) =>
-    !href.includes("#") && (href.includes("?") ? here === href : pathname === href && !search);
+    !href.includes("#") &&
+    (href.includes("?") ? here === href : pathname === href && !search);
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -54,10 +54,8 @@ export function SiteHeader() {
     setSearchOpen(false);
   };
 
-  const modeLabel = mode === "dark" ? "Switch to light mode" : "Switch to dark mode";
-
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-body/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-body">
       <span className="mx-auto block max-w-7xl px-4">
         <TopNav
           label="Main navigation"
@@ -76,20 +74,15 @@ export function SiteHeader() {
           }
           endContent={
             <span className="flex items-center gap-1">
-              <IconButton
-                label="Search cookies"
-                tooltip="Search"
-                variant="ghost"
-                icon={<Icon icon={Search} size="sm" />}
-                onClick={() => setSearchOpen((o) => !o)}
-              />
-              <IconButton
-                label={modeLabel}
-                tooltip={modeLabel}
-                variant="ghost"
-                icon={<Icon icon={mode === "dark" ? Sun : Moon} size="sm" />}
-                onClick={toggle}
-              />
+              <span className="hidden sm:inline-flex">
+                <IconButton
+                  label="Search cookies"
+                  tooltip="Search"
+                  variant="ghost"
+                  icon={<Icon icon={Search} size="sm" />}
+                  onClick={() => setSearchOpen((o) => !o)}
+                />
+              </span>
               {settings.facebook_page && (
                 <span className="hidden sm:inline-flex">
                   <IconButton
@@ -105,7 +98,7 @@ export function SiteHeader() {
               )}
               <span className="ml-1">
                 <Button
-                  label={count ? `Bag · ${count}` : "Bag"}
+                  label={count ? `Bag (${count})` : "Bag"}
                   variant={count ? "primary" : "secondary"}
                   icon={<Icon icon={ShoppingBag} size="sm" />}
                   onClick={() => setCartOpen(true)}
@@ -126,7 +119,10 @@ export function SiteHeader() {
 
       {isSearchOpen && (
         <span className="block border-t border-border">
-          <form onSubmit={submitSearch} className="mx-auto block max-w-2xl px-4 py-3">
+          <form
+            onSubmit={submitSearch}
+            className="mx-auto block max-w-2xl px-4 py-3"
+          >
             <TextInput
               label="Search cookies"
               isLabelHidden
@@ -150,7 +146,18 @@ export function SiteHeader() {
         header={<Heading level={2}>{settings.store_name}</Heading>}
       >
         <SideNavSection title="Shop">
-          <SideNavItem label="Home" href="/" onClick={() => setMenuOpen(false)} />
+          <SideNavItem
+            label="Home"
+            href="/"
+            onClick={() => setMenuOpen(false)}
+          />
+          <SideNavItem
+            label="Search cookies"
+            onClick={() => {
+              setMenuOpen(false);
+              setSearchOpen(true);
+            }}
+          />
           {NAV_LINKS.map((l) => (
             <SideNavItem
               key={l.href}
@@ -169,8 +176,12 @@ export function SiteHeader() {
               icon={<Icon icon={FacebookIcon} size="sm" />}
             />
           )}
-          {settings.instagram && <SideNavItem label="Instagram" href={settings.instagram} />}
-          {settings.tiktok && <SideNavItem label="TikTok" href={settings.tiktok} />}
+          {settings.instagram && (
+            <SideNavItem label="Instagram" href={settings.instagram} />
+          )}
+          {settings.tiktok && (
+            <SideNavItem label="TikTok" href={settings.tiktok} />
+          )}
         </SideNavSection>
       </MobileNav>
     </header>

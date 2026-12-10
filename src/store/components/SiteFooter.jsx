@@ -31,7 +31,7 @@ export function SiteFooter({ socialLinks }) {
   ];
 
   return (
-    <footer className="mt-24 border-t border-border bg-surface">
+    <footer className="mt-24 border-t border-border">
       <span className="mx-auto block max-w-7xl px-4 py-14">
         <VStack gap={8}>
           <Grid columns={{ minWidth: 220 }} gap={8}>
@@ -55,9 +55,6 @@ export function SiteFooter({ socialLinks }) {
               </VStack>
             ))}
           </Grid>
-          <span className="cc-wordmark block select-none text-center text-accent-bg opacity-25" aria-hidden="true">
-            {settings.store_name}
-          </span>
           <Divider />
           <HStack justify="between" wrap="wrap" gap={2}>
             <Text type="supporting" color="secondary">

@@ -89,7 +89,7 @@ export const DEFAULT_SETTINGS = {
   currency: "₱",
   delivery_fee: 80,
   free_delivery_min: 1200,
-  announcement: "Free delivery on orders above ₱1,200 · Use code CASA10 for 10% off",
+  announcement: "Baked to order. Order 2 days ahead for delivery anywhere in Batangas.",
   facebook_page: "https://www.facebook.com/casacrumb",
   messenger_username: "casacrumb",
   instagram: "https://www.instagram.com/casacrumb",

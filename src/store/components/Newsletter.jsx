@@ -32,7 +32,7 @@ export function Newsletter({ onSubscribe }) {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4">
-      <span className="cc-glow block overflow-hidden rounded-3xl border border-border bg-surface px-6 py-16 md:px-14">
+      <span className="block border-y border-border py-14">
         <VStack gap={5} align="center">
           <Heading level={2} type="display-2" justify="center">
             Be first to the next batch

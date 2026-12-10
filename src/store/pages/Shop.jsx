@@ -72,7 +72,7 @@ export default function Shop() {
 
   return (
     <VStack gap={8}>
-      <section className="cc-glow border-b border-border">
+      <section className="border-b border-border">
         <span className="mx-auto block max-w-7xl px-4 pb-12 pt-14">
           <VStack gap={3}>
             <Text type="label" color="accent" weight="semibold">
@@ -127,7 +127,7 @@ export default function Shop() {
         )}
 
         {products === null ? (
-          <Grid columns={{ minWidth: 240, max: 4 }} gap={6}>
+          <Grid columns={{ minWidth: 160, max: 4 }} gap={6}>
             {[0, 1, 2, 3].map((i) => (
               <Skeleton key={i} height={420} />
             ))}
@@ -147,7 +147,7 @@ export default function Shop() {
             }
           />
         ) : (
-          <Grid columns={{ minWidth: 240, max: 4 }} gap={6}>
+          <Grid columns={{ minWidth: 160, max: 4 }} gap={6}>
             {visible.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

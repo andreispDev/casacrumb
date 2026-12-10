@@ -66,7 +66,7 @@ function BlogPost({ slug }) {
               )}
             </VStack>
             {post.cover_url && (
-              <img src={post.cover_url} alt="" className="aspect-[16/9] w-full rounded-xl bg-muted object-cover" />
+              <img src={post.cover_url} alt="" className="aspect-[16/9] w-full rounded bg-muted object-cover" />
             )}
             {post.excerpt && (
               <Text type="large" color="secondary">
