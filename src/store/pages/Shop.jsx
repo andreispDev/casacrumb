@@ -15,6 +15,7 @@ import { ProductCard } from "../components/ProductCard";
 import { useStore } from "../StoreContext";
 import { peso } from "../../lib/format";
 import { usePageMeta } from "../../lib/usePageMeta";
+import { DominoText } from "../../components/DominoText";
 
 const SORTS = [
   { value: "featured", label: "Featured" },
@@ -84,10 +85,13 @@ export default function Shop() {
               Shop
             </Text>
             <Heading level={1} type="display-1">
-              {category === "All" ? "The full collection" : category}
+              <DominoText key={category}>
+                {category === "All" ? "The full *collection*" : `*${category}* cookies`}
+              </DominoText>
             </Heading>
             <Text type="large" color="secondary">
-              Every cookie is baked to order. Mix and match — free delivery over{" "}
+              Every cookie is <span className="cc-mark cc-mark-in">baked to order</span>. Mix and match — free delivery
+              over{" "}
               {peso(settings.free_delivery_min)}.
             </Text>
           </VStack>

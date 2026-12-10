@@ -496,3 +496,19 @@ a[role="button"]:active {
     background-size: 100% 0.4em;
   }
 }
+
+/* A marker on a phrase in running text: sweeps in once on load. */
+@keyframes cc-mark-sweep {
+  from {
+    background-size: 0% 0.4em;
+  }
+}
+.cc-mark.cc-mark-in {
+  background-size: 100% 0.4em;
+  animation: cc-mark-sweep 0.6s cubic-bezier(0.6, 0, 0.3, 1) 0.9s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-mark.cc-mark-in {
+    animation: none;
+  }
+}
