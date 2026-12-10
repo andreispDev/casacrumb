@@ -249,7 +249,7 @@ export function ReviewsSection() {
         <span className="cc-reveal block">
           <VStack gap={6}>
             <Heading level={2} type="display-1">
-              <DominoText>What people say</DominoText>
+              <DominoText>What *people* say</DominoText>
             </Heading>
             {average ? (
               <HStack gap={4} align="center" wrap="wrap">

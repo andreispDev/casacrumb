@@ -461,3 +461,38 @@ a[role="button"]:active {
     transition: none;
   }
 }
+
+/* ── Marker highlight: a caramel stroke swept under key words ─────────────── */
+.cc-mark {
+  --mark: color-mix(in srgb, var(--color-brand-caramel) 40%, transparent);
+  background-image: linear-gradient(var(--mark), var(--mark));
+  background-repeat: no-repeat;
+  background-position: 0 86%;
+  background-size: 0% 0.4em;
+  border-radius: 0.15em;
+}
+/* The stroke runs on through the space to the next highlighted word. */
+.cc-mark-join {
+  padding-right: 0.28em;
+  margin-right: -0.28em;
+}
+.cc-mark-dark .cc-mark {
+  --mark: color-mix(in srgb, var(--color-brand-caramel) 75%, transparent);
+}
+.cc-domino .cc-w.cc-mark {
+  transition-property: transform, opacity, background-size;
+  transition-duration: 0.75s, 0.35s, 0.55s;
+  transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.25), ease, cubic-bezier(0.6, 0, 0.3, 1);
+  transition-delay:
+    calc(var(--w, 0) * 65ms + var(--d0, 0ms)),
+    calc(var(--w, 0) * 65ms + var(--d0, 0ms)),
+    calc(var(--w, 0) * 65ms + var(--d0, 0ms) + 550ms);
+}
+.cc-domino.is-in .cc-mark {
+  background-size: 100% 0.4em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-mark {
+    background-size: 100% 0.4em;
+  }
+}

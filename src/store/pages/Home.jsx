@@ -114,7 +114,7 @@ function Hero({ products }) {
             </span>
             <h1 className="cc-hero-bold m-0 text-primary">
               <DominoText>
-                Cookies baked the day before they reach you
+                Cookies baked the *day before* they reach you
               </DominoText>
             </h1>
             <span className="block max-w-md">
@@ -275,7 +275,7 @@ function Menu({ products }) {
         <span className="cc-reveal block">
           <VStack gap={3} align="center">
             <Heading level={2} type="display-1" justify="center">
-              <DominoText>This week's batch</DominoText>
+              <DominoText>This week's *batch*</DominoText>
             </Heading>
             <span className="block max-w-lg">
               <Text color="secondary" justify="center">
@@ -377,7 +377,7 @@ function Story() {
         <span className="cc-reveal block">
           <VStack gap={6}>
             <Heading level={2} type="display-1">
-              <DominoText>A small kitchen in Lipa City</DominoText>
+              <DominoText>A small kitchen in *Lipa City*</DominoText>
             </Heading>
             <Text color="secondary">
               Casa Crumb started with cookies for friends who kept asking for
@@ -426,7 +426,7 @@ function GiftBand({ products }) {
         <DashedLoop className="right-6 top-4 w-44 text-cream/30" />
         <VStack gap={5} align="start">
           <Heading level={2} type="display-1" color="inherit">
-            <DominoText>A box that says it for you</DominoText>
+            <DominoText isOnDark>A box that *says it* for you</DominoText>
           </Heading>
           <span className="block max-w-md">
             <Text type="large" color="inherit">
@@ -468,7 +468,7 @@ function Journal({ posts }) {
       <VStack gap={8}>
         <span className="cc-reveal block">
           <Heading level={2} type="display-1" justify="center">
-            <DominoText>From the journal</DominoText>
+            <DominoText>From the *journal*</DominoText>
           </Heading>
         </span>
         <ul className="m-0 grid list-none gap-6 p-0 md:grid-cols-3">
