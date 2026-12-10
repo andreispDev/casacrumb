@@ -3,6 +3,7 @@ import { getProduct, decrementStock } from "./products";
 import { getSettings } from "./settings";
 import { notifyLocal } from "./notifications";
 import { peso } from "../format";
+import { deliveryQuote } from "../zones";
 
 const local = localTable("orders", []);
 
@@ -56,8 +57,9 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
   }
   await decrementStock(priced);
   const subtotal = priced.reduce((n, i) => n + i.price * i.quantity, 0);
-  const delivery_fee =
-    subtotal >= Number(settings.free_delivery_min) ? 0 : Number(settings.delivery_fee);
+  const quote = deliveryQuote({ town: customer.town, subtotal, settings });
+  if (!quote.zone) throw new Error("Choose a town in Batangas for delivery");
+  const delivery_fee = quote.fee;
   const order_number = 1001 + local.all().length;
   const order = local.insert({
     order_number,
@@ -65,6 +67,8 @@ export async function placeOrder({ customer, items, payment_method = "cod" }) {
     customer_phone: customer.phone,
     customer_email: customer.email || "",
     address: customer.address,
+    town: customer.town,
+    delivery_zone: quote.zone.name,
     notes: customer.notes || "",
     delivery_date: customer.delivery_date || null,
     items: priced,

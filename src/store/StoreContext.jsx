@@ -2,9 +2,11 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getSettings } from "../lib/api/settings";
 import { DEFAULT_SETTINGS } from "../lib/seed";
 import { track } from "../lib/api/analytics";
+import { deliveryQuote } from "../lib/zones";
 
 const StoreContext = createContext(null);
 const CART_KEY = "casacrumb:cart";
+const TOWN_KEY = "casacrumb:town";
 
 function loadCart() {
   try {
@@ -18,6 +20,21 @@ export function StoreProvider({ children }) {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [cart, setCart] = useState(loadCart);
   const [isCartOpen, setCartOpen] = useState(false);
+  const [town, setTownState] = useState(() => {
+    try {
+      return localStorage.getItem(TOWN_KEY) || "";
+    } catch {
+      return "";
+    }
+  });
+  const setTown = (t) => {
+    setTownState(t || "");
+    try {
+      localStorage.setItem(TOWN_KEY, t || "");
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     getSettings().then(setSettings).catch(() => {});
@@ -34,16 +51,18 @@ export function StoreProvider({ children }) {
   const value = useMemo(() => {
     const count = cart.reduce((n, i) => n + i.quantity, 0);
     const subtotal = cart.reduce((n, i) => n + i.price * i.quantity, 0);
-    const deliveryFee =
-      cart.length === 0 || subtotal >= Number(settings.free_delivery_min)
-        ? 0
-        : Number(settings.delivery_fee) || 0;
+    // Delivery depends on the town; until one is chosen the fee is unknown (null).
+    const delivery = cart.length ? deliveryQuote({ town, subtotal, settings }) : { fee: 0 };
+    const deliveryFee = delivery.fee ?? 0;
 
     return {
       settings,
       cart,
       count,
       subtotal,
+      town,
+      setTown,
+      delivery,
       deliveryFee,
       total: subtotal + deliveryFee,
       isCartOpen,
@@ -83,7 +102,7 @@ export function StoreProvider({ children }) {
         setCart([]);
       },
     };
-  }, [cart, settings, isCartOpen]);
+  }, [cart, settings, isCartOpen, town]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

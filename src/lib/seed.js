@@ -1,5 +1,7 @@
 // Starter content used in demo mode (and mirrored in supabase/seed.sql).
 
+import { DEFAULT_ZONES } from "./zones";
+
 export const SEED_PRODUCTS = [
   {
     id: "p-walnut-royale",
@@ -87,8 +89,8 @@ export const DEFAULT_SETTINGS = {
   store_name: "Casa Crumb",
   tagline: "Small-batch artisan cookies, baked fresh in Batangas.",
   currency: "₱",
-  delivery_fee: 80,
   free_delivery_min: 1200,
+  delivery_zones: DEFAULT_ZONES,
   announcement: "Baked to order. Order 2 days ahead for delivery anywhere in Batangas.",
   facebook_page: "https://www.facebook.com/casacrumb",
   messenger_username: "casacrumb",

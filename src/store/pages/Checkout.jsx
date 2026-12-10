@@ -8,6 +8,8 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { DateInput } from "@astryxdesign/core/DateInput";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
+import { Selector } from "@astryxdesign/core/Selector";
+import { townOptions } from "../../lib/zones";
 import { Button } from "@astryxdesign/core/Button";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -31,7 +33,11 @@ function tomorrow() {
 
 export default function Checkout() {
   const store = useStore();
-  const { cart, subtotal, deliveryFee, total, clearCart } = store;
+  const { cart, subtotal, delivery, deliveryFee, total, clearCart, settings, town, setTown } = store;
+  const towns = townOptions(settings).map(({ town: t, zone }) => ({
+    value: t,
+    label: `${t} (${peso(zone.fee)} delivery)`,
+  }));
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -74,18 +80,20 @@ export default function Checkout() {
     if (!form.name.trim()) next.name = "Enter your name.";
     if (!/^[+\d][\d\s-]{6,}$/.test(form.phone.trim())) next.phone = "Enter a valid mobile number.";
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Enter a valid email.";
-    if (form.address.trim().length < 8) next.address = "Enter your full delivery address.";
+    if (!delivery.zone) next.town = "Choose your town. We deliver anywhere in Batangas.";
+    if (form.address.trim().length < 8) next.address = "Enter your house number, street and barangay.";
     setErrors(next);
     if (Object.keys(next).length) return;
 
     setPlacing(true);
     setSubmitError("");
     try {
-      const order = await placeOrder({ customer: form, items: cart, payment_method: payment });
+      const customer = { ...form, town };
+      const order = await placeOrder({ customer, items: cart, payment_method: payment });
       track("purchase", { value: order.total });
       const receipt = {
         ...order,
-        customer: form,
+        customer,
         payment_method: payment,
         cart,
         subtotal,
@@ -147,10 +155,21 @@ export default function Checkout() {
                     width="100%"
                     status={err("email")}
                   />
+                  <Selector
+                    label="Town or city"
+                    description="We deliver anywhere in Batangas. The fee depends on your town."
+                    placeholder="Choose your town"
+                    options={towns}
+                    value={town || null}
+                    onChange={(v) => setTown(v || "")}
+                    hasSearch
+                    width="100%"
+                    status={err("town")}
+                  />
                   <TextArea
-                    label="Delivery address"
+                    label="Street address"
                     autoComplete="street-address"
-                    placeholder="House no., street, barangay, city"
+                    placeholder="House no., street, barangay"
                     value={form.address}
                     onChange={set("address")}
                     rows={3}
@@ -213,9 +232,17 @@ export default function Checkout() {
                   <Text hasTabularNumbers>{peso(subtotal)}</Text>
                 </HStack>
                 <HStack justify="between">
-                  <Text color="secondary">Delivery</Text>
-                  <Text hasTabularNumbers>{deliveryFee ? peso(deliveryFee) : "Free"}</Text>
+                  <Text color="secondary">{delivery.zone ? `Delivery to ${town}` : "Delivery"}</Text>
+                  <Text hasTabularNumbers>
+                    {delivery.fee == null ? "Choose a town" : delivery.fee ? peso(delivery.fee) : "Free"}
+                  </Text>
                 </HStack>
+                {delivery.rule === "discount" && (
+                  <Text type="supporting" color="secondary">
+                    {peso(delivery.zone.discount)} off delivery for orders over{" "}
+                    {peso(settings.free_delivery_min)}.
+                  </Text>
+                )}
                 <HStack justify="between">
                   <Text type="large" weight="semibold">
                     Total

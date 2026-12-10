@@ -60,7 +60,6 @@ export default function Settings() {
         await saveSettings({
           ...form,
           messenger_username: messengerHandle(form.messenger_username),
-          delivery_fee: Number(form.delivery_fee) || 0,
           free_delivery_min: Number(form.free_delivery_min) || 0,
         }),
       );
@@ -95,9 +94,11 @@ export default function Settings() {
           />
         </Section>
 
-        <Section title="Delivery" description="Applied at checkout. Orders above the minimum ship free.">
+        <Section
+          title="Delivery"
+          description="Fees are set per town zone. Orders above this amount ship free (or get the zone's discount)."
+        >
           <section className="grid gap-4 sm:grid-cols-2">
-            <NumberInput label="Delivery fee" units="₱" min={0} value={Number(form.delivery_fee)} onChange={set("delivery_fee")} width="100%" />
             <NumberInput
               label="Free delivery from"
               units="₱"

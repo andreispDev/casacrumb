@@ -19,12 +19,14 @@ export function messengerLink(username, text) {
 }
 
 /** A readable order summary to paste into Messenger. */
-export function orderMessage({ cart, subtotal, deliveryFee, total, orderNumber, customer }) {
+export function orderMessage({ cart, subtotal, deliveryFee, total, orderNumber, customer, town }) {
   const lines = [
     orderNumber ? `Hi Casa Crumb! I just placed order #${orderNumber}:` : "Hi Casa Crumb! I'd like to order:",
     ...cart.map((i) => `• ${i.quantity} × ${i.name} — ${peso(i.price * i.quantity)}`),
     `Subtotal: ${peso(subtotal)}`,
-    `Delivery: ${deliveryFee ? peso(deliveryFee) : "Free"}`,
+    deliveryFee == null
+      ? "Delivery: depends on my town"
+      : `Delivery${town ? ` to ${town}` : ""}: ${deliveryFee ? peso(deliveryFee) : "Free"}`,
     `Total: ${peso(total)}`,
   ];
   if (customer) {

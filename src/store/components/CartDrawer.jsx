@@ -10,6 +10,7 @@ import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useStore } from "../StoreContext";
 import { peso } from "../../lib/format";
+import { lowestFee } from "../../lib/zones";
 
 export function CartDrawer({ footerActions }) {
   const {
@@ -19,9 +20,10 @@ export function CartDrawer({ footerActions }) {
     setQuantity,
     removeFromCart,
     subtotal,
-    deliveryFee,
+    delivery,
     total,
     settings,
+    town,
   } = useStore();
 
   const remainingForFree = Number(settings.free_delivery_min) - subtotal;
@@ -104,7 +106,9 @@ export function CartDrawer({ footerActions }) {
               <Divider />
               {remainingForFree > 0 && (
                 <Text type="supporting" color="accent">
-                  Add {peso(remainingForFree)} more for free delivery.
+                  {delivery.zone?.free_rule === "discount"
+                    ? `Add ${peso(remainingForFree)} more for ${peso(delivery.zone.discount)} off delivery.`
+                    : `Add ${peso(remainingForFree)} more for free delivery.`}
                 </Text>
               )}
               <HStack justify="between">
@@ -112,8 +116,14 @@ export function CartDrawer({ footerActions }) {
                 <Text hasTabularNumbers>{peso(subtotal)}</Text>
               </HStack>
               <HStack justify="between">
-                <Text color="secondary">Delivery</Text>
-                <Text hasTabularNumbers>{deliveryFee ? peso(deliveryFee) : "Free"}</Text>
+                <Text color="secondary">{delivery.zone ? `Delivery to ${town}` : "Delivery"}</Text>
+                <Text hasTabularNumbers>
+                  {delivery.fee == null
+                    ? `From ${peso(lowestFee(settings))}`
+                    : delivery.fee
+                      ? peso(delivery.fee)
+                      : "Free"}
+                </Text>
               </HStack>
               <HStack justify="between">
                 <Text type="large" weight="semibold">

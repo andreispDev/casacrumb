@@ -35,6 +35,7 @@ export default function OrderConfirmation() {
         cart: receipt.cart,
         subtotal: receipt.subtotal,
         deliveryFee: receipt.deliveryFee,
+        town: receipt.customer.town,
         total: receipt.total,
         orderNumber: receipt.order_number,
         customer: receipt.customer,
@@ -87,7 +88,7 @@ export default function OrderConfirmation() {
               </HStack>
               <Divider />
               <Text color="secondary">
-                Delivering to {receipt.customer.name}, {receipt.customer.address}
+                Delivering to {receipt.customer.name}, {receipt.customer.address}, {receipt.customer.town}
                 {receipt.customer.delivery_date ? ` on ${receipt.customer.delivery_date}` : ""}. Payment:{" "}
                 {PAYMENT_METHODS.find((m) => m.value === receipt.payment_method)?.label}.
               </Text>
